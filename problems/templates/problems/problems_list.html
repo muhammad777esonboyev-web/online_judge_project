@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Masalalar to'plami{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --neon-green: #2ecc71;
+        --neon-red: #ff3e3e;
+    }
+
+    /* Filtr paneli va elementlari */
+    .filter-box-cyber {
+        background: rgba(0, 18, 32, 0.4) !important;
+        border: 1px solid rgba(0, 212, 255, 0.15) !important;
+        border-radius: 15px;
+        padding: 20px;
+    }
+    .input-cyber {
+        background: rgba(0, 0, 0, 0.5) !important;
+        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        color: #fff !important;
+        border-radius: 10px !important;
+        padding: 10px 15px;
+    }
+    .input-cyber:focus {
+        border-color: var(--cyber-blue) !important;
+        box-shadow: 0 0 12px rgba(0, 212, 255, 0.2) !important;
+        outline: none;
+    }
+    .btn-cyber-action {
+        background: rgba(0, 212, 255, 0.1) !important;
+        color: var(--cyber-blue) !important;
+        border: 1px solid rgba(0, 212, 255, 0.3) !important;
+        border-radius: 10px !important;
+        font-weight: 700;
+        padding: 10px 25px;
+        transition: 0.2s;
+    }
+    .btn-cyber-action:hover {
+        background: var(--cyber-blue) !important;
+        color: #000b18 !important;
+        box-shadow: 0 0 15px var(--cyber-blue);
+    }
+
+    /* BO'SHLIQ VA SURILIShLARNI YO'QOTUVChI QAT'IY JADVAL ARXITEKTURASI */
+    .table-archive-clean { 
+        width: 100% !important;
+        border-collapse: separate !important; 
+        border-spacing: 0 10px !important; 
+        background: transparent !important;
+        margin: 0 !important;
+    }
+    .table-archive-clean thead {
+        background: transparent !important;
+    }
+    
+    .table-archive-clean thead th { 
+        color: var(--cyber-blue) !important; 
+        font-weight: 700 !important; 
+        border: none !important; 
+        padding: 12px 20px !important; 
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    
+    /* Har bir qator uchun mukammal kiber-fon va chegara */
+    .table-archive-clean tbody tr { 
+        background: rgba(255, 255, 255, 0.02) !important; 
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+        transition: 0.2s ease;
+    }
+    .table-archive-clean tbody tr:hover { 
+        transform: translateY(-2px); 
+        background: rgba(255, 255, 255, 0.05) !important; 
+        box-shadow: 0 6px 20px rgba(0, 212, 255, 0.15) !important;
+    }
+    
+    /* Kataklarni to'g'rilash va oq chiziqlarni o'chirish */
+    .table-archive-clean td { 
+        padding: 16px 20px !important; 
+        border: none !important; 
+        vertical-align: middle !important; 
+        color: #ffffff !important;
+        background: transparent !important; 
+    }
+    
+    /* Qator chetlarini yumshatish */
+    .table-archive-clean td:first-child { border-radius: 12px 0 0 12px !important; }
+    .table-archive-clean td:last-child { border-radius: 0 12px 12px 0 !important; }
+
+    /* Masala kodlari va havolalari */
+    .problem-code { font-family: 'Consolas', monospace; font-weight: bold; color: var(--cyber-blue); text-decoration: none; font-size: 1rem; }
+    .problem-title-link { color: #ffffff !important; font-weight: 700; text-decoration: none; transition: 0.2s; font-size: 1.05rem; }
+    .problem-title-link:hover { color: var(--cyber-blue) !important; }
+
+    .status-check { color: var(--neon-green) !important; font-size: 1.2rem; }
+    .difficulty-text { font-family: 'Consolas', monospace; font-weight: bold; color: #f1c40f !important; font-size: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card p-4">
+    
+    <div class="filter-box-cyber mb-4">
+        <form method="GET" action="" class="row g-3 align-items-center m-0">
+            <div class="col-lg-4">
+                <input type="text" name="q" class="form-control input-cyber" placeholder="Masala nomi bo'yicha izlash..." value="{{ search_query|default:'' }}">
+            </div>
+            
+            <div class="col-lg-3">
+                <select name="category" class="form-select input-cyber">
+                    <option value="">Barcha toifalar</option>
+                    <option value="Oson" {% if category_filter == "Oson" %}selected{% endif %}>Oson masalalar</option>
+                    <option value="Matematika" {% if category_filter == "Matematika" %}selected{% endif %}>Matematika va Dinamik</option>
+                    <option value="Massivlar" {% if category_filter == "Massivlar" %}selected{% endif %}>Massivlar va Stringlar</option>
+                </select>
+            </div>
+
+            <div class="col-lg-3 d-flex align-items-center">
+                <div class="form-check m-0">
+                    <input class="form-check-input" type="checkbox" name="unsolved" id="unsolvedCheck" {% if unsolved_only == 'on' %}checked{% endif %} style="background-color: rgba(0,0,0,0.5); border-color: var(--cyber-blue);">
+                    <label class="form-check-label text-white-50 small ms-2" for="unsolvedCheck">
+                        Faqat yechilmagan masalalar
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-lg-2 text-lg-end">
+                <button type="submit" class="btn btn-cyber-action w-100"><i class="fa-solid fa-magnifying-glass me-2"></i>Izlash</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-archive-clean">
+            <thead>
+                <tr>
+                    <th width="15%">Tartib raqam</th>
+                    <th width="12%" class="text-center">Holati</th>
+                    <th width="43%">Nomi</th>
+                    <th width="15%" class="text-center">Qiyinchilik</th>
+                    <th width="15%">Toifasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for problem in problems %}
+                <tr>
+                    <td class="fw-bold">
+                        <a href="{% url 'problem_detail' problem.id %}" class="problem-code">{{ problem.formatted_id|default:"A000" }}{% if not problem.formatted_id %}{{ problem.id }}{% endif %}</a>
+                    </td>
+                    
+                    <td class="text-center">
+                        {% if problem.user_status == 'passed' %}
+                            <span class="status-check" title="Qabul qilingan"><i class="fa-solid fa-circle-check"></i></span>
+                        {% endif %}
+                    </td>
+                    
+                    <td>
+                        <a href="{% url 'problem_detail' problem.id %}" class="problem-title-link">{{ problem.title }}</a>
+                    </td>
+                    
+                    <td class="text-center difficulty-text">
+                        {{ problem.dynamic_difficulty }}
+                    </td>
+                    
+                    <td>
+                        <span class="badge bg-dark text-info border border-secondary px-3 py-2" style="font-size: 0.8rem; font-weight: 500;">
+                            <i class="fa-solid fa-tags me-1 small opacity-50"></i> {{ problem.category_name|default:"Oson" }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-code-merge d-block fs-2 mb-2"></i>
+                        Hech qanday masala topilmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Kurslar va Hamkorlar{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --neon-green: #2ecc71;
+        --card-glass: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Kiber-grid arxitekturasi */
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+    }
+
+    /* Kartochka shaffof glassmorphic dizayni */
+    .course-card-cyber {
+        background: var(--card-glass) !important;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 212, 255, 0.15) !important;
+        border-radius: 20px !important;
+        overflow: hidden;
+        transition: 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .course-card-cyber:hover {
+        transform: translateY(-5px);
+        border-color: var(--cyber-blue) !important;
+        box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2) !important;
+    }
+
+    /* Rasm konteyneri (16:9 format o'lchami) */
+    .banner-container {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%; 
+        background: #000b18;
+        border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    .banner-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; 
+        transition: 0.5s ease;
+    }
+    .course-card-cyber:hover .banner-img {
+        transform: scale(1.03);
+    }
+
+    /* Kartochka ichki matnlari */
+    .course-body {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    .course-title-link {
+        color: #ffffff !important;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 1.2rem;
+        line-height: 1.4;
+        transition: 0.2s;
+        margin-bottom: 12px;
+        display: block;
+    }
+    .course-title-link:hover {
+        color: var(--cyber-blue) !important;
+    }
+    
+    .course-desc {
+        color: rgba(255, 255, 255, 0.6) !important;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        flex-grow: 1;
+    }
+
+    /* Narx va tugma qismi */
+    .course-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .price-tag {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--cyber-blue);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .price-free {
+        color: var(--neon-green) !important;
+    }
+
+    .btn-cyber-go {
+        background: rgba(0, 212, 255, 0.1) !important;
+        color: var(--cyber-blue) !important;
+        border: 1px solid rgba(0, 212, 255, 0.3) !important;
+        border-radius: 10px;
+        padding: 8px 20px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-cyber-go:hover {
+        background: var(--cyber-blue) !important;
+        color: #000b18 !important;
+        box-shadow: 0 0 15px var(--cyber-blue);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h3 class="fw-bold m-0 text-white">
+            <i class="fa-solid fa-graduation-cap text-info me-2"></i> Kurslar va Akademik loyihalar
+        </h3>
+    </div>
+
+    <div class="course-grid">
+        {% for course in courses %}
+        <div class="course-card-cyber">
+            
+            <div class="banner-container">
+                {% if course.banner %}
+                    <img src="{{ course.banner.url }}" class="banner-img" alt="banner">
+                {% else %}
+                    <img src="https://img.freepik.com/free-vector/abstract-technology-particle-background_52683-25766.jpg" class="banner-img" alt="default-banner">
+                {% endif %}
+            </div>
+
+            <div class="course-body">
+                {% if course.link %}
+                    <a href="{{ course.link }}" target="_blank" class="course-title-link">{{ course.title }}</a>
+                {% else %}
+                    <span class="course-title-link">{{ course.title }}</span>
+                {% endif %}
+                
+                <p class="course-desc">
+                    {{ course.description|default:"Loyiha haqida batafsil ma'lumot olish uchun tugmani bosing."|truncatewords:20 }}
+                </p>
+
+                <div class="course-footer">
+                    <div class="price-tag {% if course.price|lower == 'bepul' %}price-free{% endif %}">
+                        {{ course.price }}
+                    </div>
+                    {% if course.link %}
+                        <a href="{{ course.link }}" target="_blank" class="btn-cyber-go">Batafsil <i class="fa-solid fa-arrow-up-right-from-square ms-1 small"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="w-100 text-center text-muted py-5 content-card">
+            <i class="fa-solid fa-box-open d-block fs-1 mb-3 text-info"></i>
+            Hozircha faol kurslar yoki reklama e'lonlari ma'lumotlar bazasida mavjud emas.
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

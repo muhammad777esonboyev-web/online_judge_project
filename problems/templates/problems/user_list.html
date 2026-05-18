@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Foydalanuvchilar reytingi{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --card-glass: rgba(15, 23, 42, 0.85); 
+        --neon-green: #2ecc71;
+    }
+
+    /* Qidiruv dizayni */
+    .search-input-cyber {
+        background: rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        border-radius: 12px 0 0 12px !important;
+        color: #fff !important;
+        padding: 12px 20px;
+    }
+    .search-input-cyber:focus {
+        border-color: var(--cyber-blue) !important;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2) !important;
+        outline: none;
+    }
+    .btn-search-cyber {
+        border-radius: 0 12px 12px 0 !important;
+        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        border-left: none !important;
+        background: rgba(0, 212, 255, 0.1) !important;
+        color: var(--cyber-blue) !important;
+        padding: 0 25px;
+    }
+    .btn-search-cyber:hover {
+        background: var(--cyber-blue) !important;
+        color: #000b18 !important;
+    }
+
+    /* JADVAL STRUKTURASINI OQ FONLARDAN TO'LIQ TOZALASH */
+    .table-users { border-collapse: separate; border-spacing: 0 12px; background: transparent !important; }
+    .table-users thead, .table-users tbody, .table-users tr { background: transparent !important; }
+    
+    .table-users thead th { 
+        color: var(--cyber-blue) !important; 
+        font-weight: 700; 
+        border: none !important; 
+        padding: 15px 20px !important; 
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: transparent !important; /* Majburiy oq fonni yo'qotish */
+    }
+    .table-users tbody tr { 
+        background: rgba(255, 255, 255, 0.03) !important; 
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 212, 255, 0.1) !important; 
+        transition: 0.2s; 
+    }
+    .table-users tbody tr:hover { 
+        transform: translateY(-2px); 
+        background: rgba(255, 255, 255, 0.06) !important; 
+        box-shadow: 0 5px 20px rgba(0, 212, 255, 0.15);
+    }
+    .table-users td { 
+        padding: 15px 20px !important; 
+        border: none !important; 
+        vertical-align: middle; 
+        color: #ffffff !important;
+        background: transparent !important; 
+    }
+    .table-users td:first-child { border-radius: 12px 0 0 12px; }
+    .table-users td:last-child { border-radius: 0 12px 12px 0; }
+
+    /* Avatar va kiber-halqa (Buzilgan rasm chiqmasligi uchun to'g'rilandi) */
+    .avatar-wrapper {
+        position: relative;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        padding: 2px;
+        background: linear-gradient(135deg, var(--cyber-blue), #7000ff);
+        box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        display: inline-block;
+    }
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-title-link { color: #ffffff !important; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+    .user-title-link:hover { color: var(--cyber-blue) !important; }
+
+    /* Yozuvlar yaqqol ko'rinishi uchun ranglar o'zgartirildi */
+    .user-subtext { color: rgba(255, 255, 255, 0.7) !important; font-size: 0.85rem; font-weight: 500; }
+
+    .rating-badge { font-family: 'Consolas', monospace; font-weight: bold; color: var(--cyber-blue); font-size: 1.1rem; }
+    .attempts-count { font-family: 'Consolas', monospace; color: rgba(255, 255, 255, 0.8); }
+
+    /* Faol dasturchilar o'ng paneli */
+    .active-users-card {
+        background: rgba(0, 18, 32, 0.4) !important;
+        border: 1px solid rgba(0, 212, 255, 0.15);
+        border-radius: 20px;
+        padding: 25px;
+    }
+    .cyber-badge {
+        display: inline-block;
+        background: rgba(46, 204, 113, 0.1) !important;
+        border: 1px solid rgba(46, 204, 113, 0.3) !important;
+        color: var(--neon-green) !important;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin: 4px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .cyber-badge:hover {
+        background: var(--neon-green) !important;
+        color: #000b18 !important;
+        box-shadow: 0 0 12px var(--neon-green);
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-9">
+        <div class="content-card p-4">
+            
+            <div class="row align-items-center mb-4 g-3">
+                <div class="col-md-6">
+                    <h3 class="fw-bold m-0 text-white">
+                        <i class="fa-solid fa-users-gear me-2" style="color: var(--cyber-blue);"></i> Foydalanuvchilar
+                    </h3>
+                </div>
+                <div class="col-md-6">
+                    <form method="GET" action="" class="d-flex justify-content-md-end m-0">
+                        <div class="input-group" style="max-width: 400px; width: 100%;">
+                            <input type="text" name="q" class="form-control search-input-cyber" placeholder="Dasturchilardan izlash..." value="{{ search_query|default:'' }}">
+                            <button class="btn btn-search-cyber" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-users w-100 m-0">
+                    <thead>
+                        <tr>
+                            <th width="8%" class="text-center">#</th>
+                            <th width="12%" class="text-center">Avatar</th>
+                            <th width="40%">Foydalanuvchi</th>
+                            <th width="20%" class="text-center">RoboRating</th>
+                            <th width="20%" class="text-center">Urinishlar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="text-center fw-bold text-white-50">
+                                {% if u.rank == 1 %}<span class="fs-4">🥇</span>
+                                {% elif u.rank == 2 %}<span class="fs-4">🥈</span>
+                                {% elif u.rank == 3 %}<span class="fs-4">🥉</span>
+                                {% else %}#{{ u.rank }}{% endif %}
+                            </td>
+                            
+                            <td class="text-center">
+                                <div class="avatar-wrapper">
+                                    <img src="{% if u.profile.image %}{{ u.profile.image.url }}{% else %}https://ui-avatars.com/api/?name={{ u.username }}&background=001220&color=00d4ff&bold=true{% endif %}" class="avatar-img" alt="profile_pic">
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <a href="#" class="user-title-link d-block">{{ u.username }}</a>
+                                <span class="user-subtext">
+                                    {% if u.first_name %}{{ u.first_name }} {{ u.last_name }}{% else %}CyberLab{% endif %}
+                                </span>
+                            </td>
+                            
+                            <td class="text-center rating-badge">
+                                <i class="fa-solid fa-award me-1 small text-warning"></i> {{ u.robo_rating }}
+                            </td>
+                            
+                            <td class="text-center attempts-count">
+                                <i class="fa-solid fa-terminal me-1 small text-secondary"></i> {{ u.total_attempts }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                <i class="fa-solid fa-user-slash d-block fs-2 mb-2"></i>
+                                Hech qanday dasturchi topilmadi.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3">
+        <div class="active-users-card">
+            <h5 class="fw-bold text-white mb-3 pb-2 border-bottom border-secondary">
+                <i class="fa-solid fa-bolt text-warning me-2"></i>Faol foydalanuvchilar
+            </h5>
+            <div class="d-flex flex-wrap">
+                {% for au in active_users %}
+                    <a href="#" class="cyber-badge">
+                        <i class="fa-solid fa-user-ninja me-1 small opacity-50"></i>{{ au.username }}
+                    </a>
+                {% empty %}
+                    <span class="text-muted small py-3">Hozircha faol foydalanuvchilar yo'q.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

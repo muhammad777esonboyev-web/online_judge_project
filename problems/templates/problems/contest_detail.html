@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | {{ contest.title }}{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --card-glass: rgba(15, 23, 42, 0.85); 
+        --neon-green: #2ecc71;
+        --neon-orange: #f39c12;
+    }
+
+    /* Taymer uslubi */
+    #countdown-timer {
+        font-family: 'Consolas', monospace;
+        font-size: 2.2rem;
+        font-weight: bold;
+        color: var(--cyber-blue);
+        text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        background: rgba(0, 0, 0, 0.3);
+        padding: 10px 25px;
+        border-radius: 15px;
+        display: inline-block;
+        border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    /* Robocontest uslubidagi Menyular */
+    .contest-nav-tabs .nav-link {
+        color: rgba(255, 255, 255, 0.7) !important;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-right: 8px;
+        border: 1px solid rgba(0, 212, 255, 0.1);
+        padding: 10px 20px;
+        transition: 0.3s;
+        background: rgba(255, 255, 255, 0.01);
+        white-space: nowrap;
+    }
+    .contest-nav-tabs .nav-link:hover {
+        color: var(--cyber-blue) !important;
+        background: rgba(0, 212, 255, 0.05);
+    }
+    .contest-nav-tabs .nav-link.active {
+        background: var(--cyber-blue) !important;
+        color: #000b18 !important;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+    .contest-nav-tabs .nav-link.disabled {
+        opacity: 0.25;
+        cursor: not-allowed;
+    }
+
+    /* OQ FON MUAMMOSINI BUTUNLAY YO'QOTUVCHI QAT'IY JADVAL SAKTORLARI */
+    .table-cyber { border-collapse: separate; border-spacing: 0 10px; background: transparent !important; }
+    .table-cyber thead, .table-cyber tbody, .table-cyber tr { background: transparent !important; }
+    
+    .table-cyber thead th { 
+        color: rgba(0, 212, 255, 0.6) !important; 
+        font-weight: 700; 
+        border: none !important; 
+        padding: 12px 20px !important; 
+        text-transform: uppercase; 
+        font-size: 0.8rem;
+        background: transparent !important;
+    }
+    
+    /* Har bir qatorning xavfsiz to'q foni */
+    .table-cyber tbody tr { 
+        background: rgba(255, 255, 255, 0.03) !important; 
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 212, 255, 0.1) !important; 
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+        transition: 0.2s; 
+    }
+    .table-cyber tbody tr:hover { 
+        transform: translateY(-2px); 
+        background: rgba(255, 255, 255, 0.06) !important; 
+        box-shadow: 0 6px 20px rgba(0, 212, 255, 0.15);
+    }
+    
+    /* Bootstrap oq fonini kataklardan tozalash */
+    .table-cyber td { 
+        padding: 15px 20px !important; 
+        border: none !important; 
+        vertical-align: middle; 
+        color: #ffffff !important; 
+        background: transparent !important; 
+    }
+    .table-cyber td:first-child { border-radius: 10px 0 0 10px; }
+    .table-cyber td:last-child { border-radius: 0 10px 10px 0; }
+
+    /* Scoreboard uchun maxsus kataklar va ularning ustunliklari */
+    .katak-muzlatilgan { font-weight: 800; text-align: center; vertical-align: middle; }
+    .katak-togri { background-color: rgba(0, 255, 65, 0.12) !important; color: #00ff41 !important; border: 1px solid rgba(0, 255, 65, 0.2) !important; }
+    .katak-xato { background-color: rgba(255, 62, 62, 0.12) !important; color: #ff3e3e !important; border: 1px solid rgba(255, 62, 62, 0.2) !important; }
+    .katak-bosh { color: rgba(255, 255, 255, 0.15) !important; }
+
+    /* Status Bloklari */
+    .btn-register { background: linear-gradient(135deg, var(--neon-green), #27ae60); color: #000; font-weight: 800; padding: 14px 35px; border-radius: 12px; border: none; text-transform: uppercase; transition: 0.3s; }
+    .btn-register:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(46, 204, 113, 0.4); color: #000; }
+    
+    .status-box { padding: 15px; border-radius: 12px; font-weight: bold; text-align: center; }
+    .upsolve-box { background: rgba(243, 156, 18, 0.1); border: 1px solid var(--neon-orange); color: var(--neon-orange); }
+    .registered-box { background: rgba(46, 204, 113, 0.1); border: 1px solid var(--neon-green); color: var(--neon-green); }
+
+    .problem-link, .user-link { color: #ffffff !important; font-weight: 700; text-decoration: none; transition: 0.2s; }
+    .problem-link:hover, .user-link:hover { color: var(--cyber-blue) !important; }
+    
+    .btn-solve-sm { 
+        background-color: #000c1a !important; color: var(--cyber-blue) !important; border: 1px solid var(--cyber-blue) !important; 
+        border-radius: 8px; padding: 8px 20px; font-weight: 800; font-size: 0.8rem; text-decoration: none; display: inline-block;
+    }
+    .btn-solve-sm:hover { background-color: var(--cyber-blue) !important; color: #000b18 !important; box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+
+    .info-table-clean { background: transparent !important; color: #fff !important; }
+    .info-table-clean th { color: #6c757d !important; text-transform: uppercase; font-size: 0.85rem; padding: 15px !important; border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important; background: transparent !important; }
+    .info-table-clean td { color: #fff !important; padding: 15px !important; border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important; background: transparent !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <h2 class="fw-bold text-white m-0"><i class="fa-solid fa-graduation-cap me-2" style="color: var(--cyber-blue);"></i> {{ contest.title }}</h2>
+        {% if contest.is_pending %}
+        <div class="text-md-end">
+            <div class="timer-label text-muted small uppercase mb-1">Boshlanishiga qoldi</div>
+            <div id="countdown-timer">00:00:00</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="contest-nav-tabs d-flex border-bottom border-secondary pb-3 mb-4 overflow-auto nav" id="contestTab" role="tablist">
+        <button class="nav-link active" id="haqida-tab" data-bs-toggle="tab" data-bs-target="#haqida" type="button" role="tab"><i class="fa-solid fa-circle-info me-2"></i> Olimpiada haqida</button>
+        
+        {% with can_access=contest.is_finished|default:is_registered %}
+        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="masalalar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#masalalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-code me-2"></i> Masalalar</button>
+        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="natijalar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#natijalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-chart-column me-2"></i> Natijalar</button>
+        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="urinishlar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#urinishlar"{% endif %} type="button" role="tab"><i class="fa-solid fa-terminal me-2"></i> Urinishlar</button>
+        {% endwith %}
+        
+        <button class="nav-link" id="qatnashuvchilar-tab" data-bs-toggle="tab" data-bs-target="#qatnashuvchilar" type="button" role="tab"><i class="fa-solid fa-users me-2"></i> Qatnashuvchilar</button>
+    </div>
+
+    <div class="tab-content text-white" id="contestTabContent">
+        
+        <div class="tab-pane fade show active" id="haqida" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <p class="text-white-50 mb-4" style="font-size: 1.1rem; line-height: 1.6;">{{ contest.description|linebreaks }}</p>
+                    <table class="w-100 info-table-clean table">
+                        <tr><th>Holati</th><td>{% if contest.is_active %}<span class="text-success fw-bold">Davom etmoqda</span>{% elif contest.is_finished %}<span class="text-danger fw-bold">Yakunlangan</span>{% else %}<span class="text-warning fw-bold">Kutilmoqda</span>{% endif %}</td></tr>
+                        <tr><th>Boshlanish vaqti</th><td>{{ contest.start_time|date:"d.m.Y H:i" }}</td></tr>
+                        <tr><th>Tugash vaqti</th><td>{{ contest.end_time|date:"d.m.Y H:i" }}</td></tr>
+                        <tr><th>Olimpiada turi</th><td>Individual, ACM/ICPC</td></tr>
+                    </table>
+                    <div class="mt-4">
+                        {% if not user.is_authenticated %}<a href="{% url 'login' %}" class="btn btn-register">Tizimga kirish</a>
+                        {% elif contest.is_finished %}<div class="status-box upsolve-box"><i class="fa-solid fa-unlock-keyhole me-2"></i> Upsolve rejimi faol (Musobaqa yakunlangan)</div>
+                        {% elif is_registered %}<div class="status-box registered-box"><i class="fa-solid fa-circle-check me-2"></i> Siz muvaffaqiyatli ro'yxatdan o'tgansiz</div>
+                        {% else %}
+                            <form action="{% url 'register_contest' contest.id %}" method="POST">{% csrf_token %}<button type="submit" class="btn btn-register">Qatnashish uchun ariza berish <i class="fa-solid fa-paper-plane ms-2"></i></button></form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="masalalar" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-cyber w-100 m-0">
+                    <thead><tr><th width="10%">#</th><th width="65%">Masala nomi</th><th width="25%" class="text-end">Harakat</th></tr></thead>
+                    <tbody>
+                        {% for problem in problems %}
+                        <tr>
+                            <td class="text-muted fw-bold">#{{ forloop.counter }}</td>
+                            <td><a href="{% url 'problem_detail' problem.id %}?contest={{ contest.id }}" class="problem-link">{{ problem.title }}</a></td>
+                            <td class="text-end"><a href="{% url 'problem_detail' problem.id %}?contest={{ contest.id }}" class="btn-solve-sm">YECHISH <i class="fa-solid fa-bolt-lightning ms-1"></i></a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="natijalar" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-cyber w-100 m-0 text-center">
+                    <thead>
+                        <tr>
+                            <th width="8%">O'rin</th><th class="text-start">Foydalanuvchi</th><th width="12%">Yechilgan</th><th width="12%">Jarima</th>
+                            {% for p in problems %}
+                            <th>{% if forloop.counter == 1 %}A{% elif forloop.counter == 2 %}B{% elif forloop.counter == 3 %}C{% elif forloop.counter == 4 %}D{% elif forloop.counter == 5 %}E{% else %}{{ forloop.counter }}{% endif %}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in contestants %}
+                        <tr>
+                            <td class="fw-bold">#{{ c.rank }}</td>
+                            <td class="text-start fw-bold text-white"><i class="fa-solid fa-user-ninja me-2 text-secondary"></i>{{ c.user.username }}</td>
+                            <td><span class="badge bg-info text-dark px-3 py-1 rounded-pill fw-bold">{{ c.total_solved }}</span></td>
+                            <td class="text-white-50">{{ c.total_penalty }}</td>
+                            {% for p_res in c.problem_list %}
+                                {% if p_res.solved %}<td class="katak-muzlatilgan katak-togri">{% if p_res.failed_attempts > 0 %}+{{ p_res.failed_attempts }}{% else %}+{% endif %}</td>
+                                {% elif p_res.failed_attempts > 0 %}<td class="katak-muzlatilgan katak-xato">-{{ p_res.failed_attempts }}</td>
+                                {% else %}<td class="katak-bosh">.</td>{% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="urinishlar" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-cyber w-100 m-0">
+                    <thead><tr><th>Foydalanuvchi</th><th>Masala</th><th>Til</th><th class="text-center">Holati</th><th>Vaqt</th></tr></thead>
+                    <tbody>
+                        {% for sub in submissions %}
+                        <tr>
+                            <td class="fw-bold text-white"><i class="fa-solid fa-user-ninja me-2 text-muted"></i>{{ sub.user.username }}</td>
+                            <td>{{ sub.problem.title }}</td>
+                            <td><span class="badge bg-dark text-info border border-info">{{ sub.language|upper }}</span></td>
+                            <td class="text-center">
+                                {% with status=sub.status|lower %}
+                                    {% if status == "qabul qilindi" or status == "accepted" %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #00ff41 !important; color: #000; font-weight: bold;">QABUL QILINDI</span>
+                                    {% elif status == "kutilmoqda" or status == "pending" %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ffb000 !important; color: #000; font-weight: bold;">KUTILMOQDA</span>
+                                    {% else %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ff3e3e !important; color: #fff; font-weight: bold;">{{ sub.status|upper }}</span>{% endif %}
+                                {% endwith %}
+                            </td>
+                            <td class="text-white-50 small">{{ sub.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="qatnashuvchilar" role="tabpanel">
+            <div class="table-responsive" style="max-width: 600px;">
+                <table class="table table-cyber w-100 m-0">
+                    <thead><tr><th width="15%">#</th><th>Ishtirokchi taxallusi (Username)</th></tr></thead>
+                    <tbody>
+                        {% for p in participants %}
+                        <tr>
+                            <td class="text-muted fw-bold">#{{ forloop.counter }}</td>
+                            <td class="fw-bold text-white"><i class="fa-solid fa-user-astronaut me-2 text-info"></i>{{ p.username }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-center text-muted py-4">Ushbu musobaqaga hali hech kim ariza topshirmadi.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+    const startTime = parseInt("{{ time_to_start|default:0 }}") || 0; 
+    if (startTime > 0) {
+        let remainingTime = startTime;
+        function updateTimer() {
+            if (remainingTime <= 0) {
+                const timerEl = document.getElementById('countdown-timer');
+                if (timerEl) timerEl.innerText = "00:00:00";
+                location.reload(); 
+                return;
+            }
+            const hours = Math.floor(remainingTime / (1000 * 60 * 60));
+            const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+            const timerEl = document.getElementById('countdown-timer');
+            if (timerEl) {
+                timerEl.innerText = (hours < 10 ? "0" + hours : hours) + ":" + (minutes < 10 ? "0" + minutes : minutes) + ":" + (seconds < 10 ? "0" + seconds : seconds);
+            }
+            remainingTime -= 1000;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    }
+</script>
+{% endblock %}

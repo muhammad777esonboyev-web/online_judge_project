@@ -1,0 +1,12 @@
+# Python va Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+
+# Virtual muhit
+venv/
+env/
+
+# Media va fayllar
+media/

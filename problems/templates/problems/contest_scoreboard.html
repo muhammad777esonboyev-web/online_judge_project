@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | {{ contest.title }} Monitori{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --card-glass: rgba(15, 23, 42, 0.85); 
+    }
+
+    /* Robocontest uslubidagi Matritsa Katakchalari */
+    .katak-muzlatilgan {
+        font-weight: 800;
+        text-align: center;
+        font-size: 1.1rem;
+        padding: 15px !important;
+        vertical-align: middle;
+    }
+    
+    /* Masala muvaffaqiyatli qabul qilinganda (Yashil nishon) */
+    .katak-togri {
+        background-color: rgba(0, 255, 65, 0.12) !important;
+        color: #00ff41 !important;
+        border: 1px solid rgba(0, 255, 65, 0.2) !important;
+    }
+    .katak-togri .jarima-daqiqa {
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(0, 255, 65, 0.6);
+        font-weight: normal;
+        margin-top: 2px;
+    }
+
+    /* Masala xato bo'lganda va hali yechilmaganda (Qizil nishon) */
+    .katak-xato {
+        background-color: rgba(255, 62, 62, 0.12) !important;
+        color: #ff3e3e !important;
+        border: 1px solid rgba(255, 62, 62, 0.2) !important;
+    }
+
+    /* Masalaga umuman urinish qilinmaganda (Bo'sh katak) */
+    .katak-bosh {
+        background-color: rgba(255, 255, 255, 0.01) !important;
+        color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Monitor jadvali uchun maxsus uslublar */
+    .monitor-table th {
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border-bottom: 2px solid rgba(0, 212, 255, 0.3) !important;
+    }
+
+    .problem-header-link {
+        color: var(--cyber-blue);
+        text-decoration: none;
+        font-weight: 800;
+        display: inline-block;
+        width: 35px;
+        height: 35px;
+        line-height: 35px;
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        border-radius: 8px;
+        transition: 0.2s;
+    }
+    .problem-header-link:hover {
+        background: var(--cyber-blue);
+        color: #000b18;
+        box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card p-4 p-md-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+        <div>
+            <h1 class="fw-bold text-white m-0">
+                <i class="fa-solid fa-chart-column text-info me-3"></i>OLIMPIADA MONITORI
+            </h1>
+            <p class="text-info small letter-spacing-2 mt-2 text-uppercase">{{ contest.title }}</p>
+        </div>
+        <div>
+            <a href="{% url 'contest_detail' contest.id %}" class="btn btn-outline-info rounded-pill px-4 fw-bold">
+                <i class="fa-solid fa-arrow-left me-2"></i>MUSOBAQAGA QAYTISH
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle border-secondary text-center monitor-table">
+            <thead>
+                <tr class="text-info">
+                    <th width="7%" class="py-3">O'rin</th>
+                    <th width="25%" class="py-3 text-start">Foydalanuvchi</th>
+                    <th width="10%" class="py-3">Yechilgan</th>
+                    <th width="10%" class="py-3">Jarima</th>
+                  {% for p in problems %}
+                    <th class="py-3">
+                        <a href="{% url 'problem_detail' p.id %}?contest={{ contest.id }}" class="problem-header-link" title="{{ p.title }}">
+                            {% if forloop.counter == 1 %}A
+                            {% elif forloop.counter == 2 %}B
+                            {% elif forloop.counter == 3 %}C
+                            {% elif forloop.counter == 4 %}D
+                            {% elif forloop.counter == 5 %}E
+                            {% elif forloop.counter == 6 %}F
+                            {% elif forloop.counter == 7 %}G
+                            {% else %}{{ forloop.counter }}{% endif %}
+                        </a>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in contestants %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td class="py-4 fw-bold">
+                        {% if c.rank == 1 %} <span class="h3">🥇</span>
+                        {% elif c.rank == 2 %} <span class="h3">🥈</span>
+                        {% elif c.rank == 3 %} <span class="h3">🥉</span>
+                        {% else %} #{{ c.rank }} {% endif %}
+                    </td>
+                    
+                    <td class="py-4 h5 fw-bold text-white text-start">
+                        <i class="fa-solid fa-user-ninja me-2 text-secondary small"></i>{{ c.user.username }}
+                    </td>
+                    
+                    <td class="py-4">
+                        <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-bold h5 m-0">{{ c.total_solved }}</span>
+                    </td>
+                    
+                    <td class="py-4 fw-bold text-white-50">
+                        {{ c.total_penalty }}
+                    </td>
+                    
+                    {% for p_res in c.problem_list %}
+                        {% if p_res.solved %}
+                            <td class="katak-muzlatilgan katak-togri">
+                                {% if p_res.failed_attempts > 0 %}
+                                    +{{ p_res.failed_attempts }}
+                                {% else %}
+                                    +
+                                {% endif %}
+                                <span class="jarima-daqiqa">{{ p_res.penalty }} m</span>
+                            </td>
+                        {% elif p_res.failed_attempts > 0 %}
+                            <td class="katak-muzlatilgan katak-xato">
+                                -{{ p_res.failed_attempts }}
+                            </td>
+                        {% else %}
+                            <td class="katak-muzlatilgan katak-bosh">
+                                .
+                            </td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ problems|length|add:4 }}" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-chart-bar d-block fs-2 mb-3 text-secondary"></i>
+                        Hozircha hech qanday urinishlar hisoblanmadi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

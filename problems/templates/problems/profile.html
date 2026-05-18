@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        
+        <div class="col-md-4">
+            <div class="content-card p-4 text-center border border-secondary shadow-lg h-100">
+                
+                <div class="mb-3 position-relative d-inline-block">
+                    {% if user_profile.image %}
+                        <img src="{{ user_profile.image.url }}" class="rounded border border-info p-1" 
+                             style="width: 100%; max-width: 280px; aspect-ratio: 1/1; object-fit: cover; box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);">
+                    {% else %}
+                        <div class="rounded border border-info d-flex align-items-center justify-content-center bg-dark mx-auto" 
+                             style="width: 220px; height: 220px; font-size: 5rem; color: #00d4ff; box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" action="{% url 'profile' %}" class="mt-2">
+                    {% csrf_token %}
+                    <label for="imageUpload" class="btn btn-outline-info btn-sm rounded-pill px-3 fw-bold" style="cursor: pointer;">
+                        <i class="fa-solid fa-camera me-1"></i> RASM O'ZGARTIRISH
+                    </label>
+                    <input type="file" name="image" id="imageUpload" class="d-none" onchange="this.form.submit()">
+                </form>
+
+                <h3 class="fw-bold text-white mb-1 mt-4">{{ user.first_name|default:user.username|upper }}</h3>
+                <p class="text-info small fw-bold mb-4">@{{ user.username }}</p>
+                <div class="text-muted small border-top border-secondary pt-3">
+                    Biz bilan {{ user.date_joined|date:"d.m.Y" }} dan beri
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="d-flex flex-column gap-4">
+                
+                <div class="content-card p-4 border border-secondary">
+                    <div class="row text-center">
+                        <div class="col-6 border-end border-secondary">
+                            <h2 class="text-warning fw-bold mb-0" style="font-family: 'Consolas', monospace;">
+                                <i class="fa-solid fa-medal me-2"></i>{{ robo_rank }}
+                            </h2>
+                            <span class="text-white-50 small fw-bold d-block mt-2">Robo Rank</span>
+                        </div>
+                        <div class="col-6">
+                            <h2 class="text-info fw-bold mb-0" style="font-family: 'Consolas', monospace;">
+                                <i class="fa-solid fa-trophy me-2"></i>~{{ robo_rating }}
+                            </h2>
+                            <span class="text-white-50 small fw-bold d-block mt-2">Robo Rating</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card p-4 border border-secondary">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-white fw-bold"><i class="fa-solid fa-list-check text-info me-2"></i> Yechgan masalalari</span>
+                        <span class="text-info fw-bold" style="font-family: 'Consolas', monospace;">{{ solved_problems }} / {{ total_system_problems }}</span>
+                    </div>
+                    <div class="progress bg-dark border border-secondary" style="height: 12px; border-radius: 6px;">
+                        <div class="progress-bar bg-info progress-bar-striped progress-bar-animated" 
+                             role="progressbar" 
+                             style="width: {{ solved_percentage }}%;" 
+                             aria-valuenow="{{ solved_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <small class="text-muted d-block mt-2 text-end">Tizimdagi masalalarning {{ solved_percentage }}% qismi yechildi</small>
+                </div>
+
+                <div class="content-card p-4 border border-secondary">
+                    <h5 class="text-white fw-bold mb-4"><i class="fa-solid fa-chart-simple text-info me-2"></i> Urinishlar</h5>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        {% if lang_matrix %}
+                            {% for item in lang_matrix %}
+                            <div class="row align-items-center border-bottom border-secondary pb-3">
+                                <div class="col-4 d-flex align-items-center gap-2">
+                                    {% if item.name|lower == 'cpp' or item.name|lower == 'c++' %}
+                                        <span class="badge bg-primary text-white font-monospace p-2">C++</span>
+                                    {% elif item.name|lower == 'python' or item.name|lower == 'python3' %}
+                                        <span class="badge bg-warning text-dark font-monospace p-2">Py3</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary text-white font-monospace p-2">Dev</span>
+                                    {% endif %}
+                                    <span class="text-info fw-bold font-monospace">{{ item.name|lower }}</span>
+                                </div>
+                                <div class="col-8">
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <span class="badge bg-success px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-check me-1"></i>{{ item.accepted }}</span>
+                                        <span class="badge bg-info px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-bolt me-1"></i>{{ item.total }}</span>
+                                        <span class="badge bg-danger px-3 py-2 fw-bold text-white" style="min-width: 70px;"><i class="fa-solid fa-xmark me-1"></i>{{ item.errors }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            
+                            <div class="row align-items-center pt-2">
+                                <div class="col-4 text-white fw-bold ps-4">Jami</div>
+                                <div class="col-8">
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <span class="badge bg-success px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-check me-1"></i>{{ total_accepted }}</span>
+                                        <span class="badge bg-info px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-bolt me-1"></i>{{ total_all_attempts }}</span>
+                                        <span class="badge bg-danger px-3 py-2 fw-bold text-white" style="min-width: 70px;"><i class="fa-solid fa-xmark me-1"></i>{{ total_errors }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted py-2">Hozircha hech qanday til orqali urinishlar mavjud emas.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

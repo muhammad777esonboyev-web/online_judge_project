@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Online Testlar{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --neon-green: #2ecc71;
+        --neon-red: #ff3e3e;
+        --neon-orange: #ffb000;
+    }
+
+    /* KIBER JADVAL MATRIXI */
+    .table-tests-clean { 
+        width: 100% !important;
+        border-collapse: separate !important; 
+        border-spacing: 0 10px !important; 
+        background: transparent !important;
+        margin: 0 !important;
+    }
+    .table-tests-clean thead {
+        background: transparent !important;
+    }
+    
+    .table-tests-clean thead th { 
+        color: var(--cyber-blue) !important; 
+        font-weight: 700 !important; 
+        border: none !important; 
+        padding: 12px 20px !important; 
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    
+    .table-tests-clean tbody tr { 
+        background: rgba(255, 255, 255, 0.02) !important; 
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+        transition: 0.2s ease;
+    }
+    .table-tests-clean tbody tr:hover { 
+        transform: translateY(-2px); 
+        background: rgba(255, 255, 255, 0.05) !important; 
+        box-shadow: 0 6px 20px rgba(0, 212, 255, 0.15) !important;
+    }
+    
+    .table-tests-clean td { 
+        padding: 16px 20px !important; 
+        border: none !important; 
+        vertical-align: middle !important; 
+        color: #ffffff !important;
+        background: transparent !important; 
+    }
+    
+    .table-tests-clean td:first-child { border-radius: 12px 0 0 12px !important; }
+    .table-tests-clean td:last-child { border-radius: 0 12px 12px 0 !important; }
+
+    /* Shriftlar va havolalar */
+    .test-title-link { color: #ffffff !important; font-weight: 700; text-decoration: none; transition: 0.2s; font-size: 1.05rem; }
+    .test-title-link:hover { color: var(--cyber-blue) !important; }
+    .test-text-muted { font-family: 'Consolas', monospace; color: rgba(255, 255, 255, 0.8); font-size: 1rem; }
+
+    /* HOLAT MATRIXI */
+    .status-active { color: var(--neon-green) !important; font-weight: 700; }
+    .status-pending { color: var(--neon-orange) !important; font-weight: 700; }
+    .status-finished { color: var(--neon-red) !important; font-weight: 700; opacity: 0.8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card p-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0 text-white">
+            <i class="fa-solid fa-vials me-2" style="color: var(--cyber-blue);"></i> Online Test Tizimi
+        </h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-tests-clean">
+            <thead>
+                <tr>
+                    <th width="40%">Nomi</th>
+                    <th width="12%" class="text-center"><i class="fa-solid fa-user-pen" title="Muallif"></i></th>
+                    <th width="12%" class="text-center">Testlar soni</th>
+                    <th width="13%" class="text-center">Qatnashuvchilar</th>
+                    <th width="13%" class="text-center">Boshlanish vaqti</th>
+                    <th width="10%" class="text-center">Holati</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                <tr>
+                    <td>
+                        <a href="{% url 'contest_detail' test.id %}" class="test-title-link">{{ test.title }}</a>
+                    </td>
+                    
+                    <td class="text-center text-white-50 small">
+                        {{ test.author }}
+                    </td>
+                    
+                    <td class="text-center test-text-muted">
+                        {{ test.questions_count }}
+                    </td>
+                    
+                    <td class="text-center test-text-muted">
+                        {{ test.participants_count }}
+                    </td>
+                    
+                    <td class="text-center small text-white-50">
+                        <div class="fw-bold text-white">{{ test.start_time|date:"H:i" }}</div>
+                        <div>({{ test.start_time|date:"d.m.Y" }})</div>
+                    </td>
+                    
+                    <td class="text-center">
+                        {% if test.status_type == 'active' %}
+                            <span class="status-active"><i class="fa-solid fa-play me-1 small"></i> {{ test.status_display }}</span>
+                        {% elif test.status_type == 'pending' %}
+                            <span class="status-pending"><i class="fa-solid fa-clock me-1 small"></i> {{ test.status_display }}</span>
+                        {% else %}
+                            <span class="status-finished"><i class="fa-solid fa-circle-stop me-1 small"></i> {{ test.status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-layer-group d-block fs-2 mb-2"></i>
+                        Hozircha hech qanday testlar e'lon qilinmagan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

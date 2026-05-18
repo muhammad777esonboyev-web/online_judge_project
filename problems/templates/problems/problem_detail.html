@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --card-glass: rgba(15, 23, 42, 0.85); 
+        --neon-purple: #7000ff;
+    }
+
+    .info-card { 
+        border: 1px solid rgba(0, 212, 255, 0.2); 
+        border-radius: 24px; 
+        background: var(--card-glass); 
+        backdrop-filter: blur(20px);
+        padding: 30px; 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        height: 100%;
+        color: white;
+    }
+
+    .problem-section-title { 
+        font-size: 0.9rem; 
+        font-weight: 800; 
+        color: var(--cyber-blue); 
+        margin-bottom: 15px; 
+        display: flex; 
+        align-items: center; 
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    #editor-wrapper {
+        border: 1px solid rgba(0, 212, 255, 0.3); 
+        border-radius: 15px; 
+        box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        background-color: #1e1e1e;
+        padding: 5px; 
+    }
+
+    #editor-container { 
+        height: 500px; 
+        width: 100%; 
+        overflow: hidden; 
+    }
+
+    .sample-box {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 12px;
+        padding: 15px;
+        border-left: 4px solid var(--cyber-blue);
+        font-family: 'Consolas', monospace;
+    }
+
+    .copy-btn {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        color: var(--cyber-blue);
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 0.7rem;
+        cursor: pointer;
+    }
+
+    .btn-submit { 
+        background: linear-gradient(135deg, var(--neon-purple), var(--cyber-blue)); 
+        color: white; 
+        border: none; 
+        border-radius: 15px; 
+        padding: 18px; 
+        font-weight: 800; 
+        width: 100%; 
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        transition: 0.3s;
+    }
+    .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 212, 255, 0.5); }
+</style>
+
+<div class="container py-4">
+    <a href="/problems/" class="btn btn-outline-info rounded-pill mb-3" style="font-weight: 800; letter-spacing: 1px;">
+        <i class="fa-solid fa-arrow-left-long me-2"></i> ORQAGA
+    </a>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="info-card">
+                <h2 class="fw-bold mb-4">{{ problem.title }}</h2>
+                
+                <div class="problem-section-title"><i class="fa-solid fa-terminal me-2"></i> Masala bayoni</div>
+                <div class="text-white-50 mb-4">{{ problem.description|linebreaks }}</div>
+                
+                <div class="problem-section-title"><i class="fa-solid fa-microchip me-2"></i> Texnik cheklovlar</div>
+                <div class="mb-4">
+                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill me-2">{{ problem.time_limit }} s</span>
+                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill">{{ problem.memory_limit }} MB</span>
+                </div>
+                
+                <div class="problem-section-title"><i class="fa-solid fa-vial-circle-check me-2"></i> Test namunasi</div>
+                <div class="sample-box">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-info fw-bold small">KIRISH:</span>
+                            <button type="button" class="copy-btn" onclick="nusxaOl('input-data', this)">Nusxa olish</button>
+                        </div>
+                        <pre id="input-data" class="m-0 text-white-50">{{ problem.test_cases.first.input_data }}</pre>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-info fw-bold small">CHIQISH:</span>
+                            <button type="button" class="copy-btn" onclick="nusxaOl('output-data', this)">Nusxa olish</button>
+                        </div>
+                        <pre id="output-data" class="m-0 text-white-50">{{ problem.test_cases.first.expected_output }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="info-card">
+                <form id="submissionForm" method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="problem-section-title m-0"><i class="fa-solid fa-code me-2"></i> CYBER_EDITOR</span>
+                        <select class="btn btn-sm btn-outline-info rounded-pill" name="language" id="langSelector">
+                            <option value="python">PYTHON 3.12</option>
+                            <option value="cpp">C++ (G++ 17)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="editor-wrapper">
+                        <div id="editor-container"></div>
+                    </div>
+                    
+                    <textarea id="hiddenCode" name="code" style="display:none;"></textarea>
+
+                    <button type="button" onclick="submirForm()" class="btn btn-submit mt-4">
+                        YECHIMNI TEKSHIRISH <i class="fa-solid fa-bolt-lightning ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function nusxaOl(id, tugma) {
+        const matn = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(matn).then(() => {
+            const eskiMatn = tugma.innerText;
+            tugma.innerText = 'Saqlandi!';
+            setTimeout(() => { tugma.innerText = eskiMatn; }, 2000);
+        });
+    }
+
+    var editor;
+    require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+    
+    require(['vs/editor/editor.main'], function() {
+        editor = monaco.editor.create(document.getElementById('editor-container'), {
+            value: '', 
+            language: 'python',
+            theme: 'vs-dark',
+            automaticLayout: true,
+            fontSize: 16,
+            minimap: { enabled: false },
+            scrollBeyondLastLine: false,
+            lineNumbers: "on",
+            roundedSelection: true,
+            readOnly: false,
+            padding: { top: 15 }
+        });
+
+        setTimeout(function() { editor.focus(); }, 500);
+    });
+
+    function submirForm() {
+        if (editor) {
+            const userCode = editor.getValue();
+            document.getElementById('hiddenCode').value = userCode;
+            document.getElementById('submissionForm').submit();
+        }
+    }
+
+    document.getElementById('langSelector').onchange = function() {
+        const lang = this.value === 'python' ? 'python' : 'cpp';
+        if (editor) {
+            monaco.editor.setModelLanguage(editor.getModel(), lang);
+        }
+    };
+</script>
+{% endblock %}

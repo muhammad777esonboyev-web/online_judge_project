@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | {{ title }}{% endblock %}
+
+{% block content %}
+<div class="content-card text-center py-5">
+    <i class="fa-solid {{ icon }} text-info mb-3 animate-pulse" style="font-size: 4rem; filter: drop-shadow(0 0 15px rgba(0,212,255,0.4));"></i>
+    <h2 class="fw-bold text-white mb-2">{{ title }}</h2>
+    <p class="text-white-50 mx-auto small" style="max-width: 500px;">
+        Ushbu bo'lim hozirda ishlab chiqish bosqichida. Tez orada CyberLab platformasining yangi imkoniyatlari va mukammal funksionalligi shu sahifada ishga tushadi!
+    </p>
+    <a href="{% url 'home_dashboard' %}" class="btn btn-outline-info btn-sm rounded-pill px-4 mt-3 fw-bold">BOSH SAHIFAGA QAYTISH</a>
+</div>
+{% endblock %}

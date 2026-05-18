@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Urinishlar monitori{% endblock %}
+
+{% block extra_style %}
+<style>
+    :root { 
+        --cyber-blue: #00d4ff; 
+        --neon-green: #2ecc71;
+        --neon-red: #ff3e3e;
+        --neon-orange: #ffb000;
+    }
+
+    /* MATRITSA JADVAL ARXITEKTURASI */
+    .table-submissions-clean { 
+        width: 100% !important;
+        border-collapse: separate !important; 
+        border-spacing: 0 10px !important; 
+        background: transparent !important;
+        margin: 0 !important;
+    }
+    .table-submissions-clean thead {
+        background: transparent !important;
+    }
+    
+    .table-submissions-clean thead th { 
+        color: var(--cyber-blue) !important; 
+        font-weight: 700 !important; 
+        border: none !important; 
+        padding: 12px 20px !important; 
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    
+    .table-submissions-clean tbody tr { 
+        background: rgba(255, 255, 255, 0.02) !important; 
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
+        transition: 0.2s ease;
+    }
+    .table-submissions-clean tbody tr:hover { 
+        transform: translateY(-2px); 
+        background: rgba(255, 255, 255, 0.05) !important; 
+        box-shadow: 0 6px 20px rgba(0, 212, 255, 0.15) !important;
+    }
+    
+    .table-submissions-clean td { 
+        padding: 15px 20px !important; 
+        border: none !important; 
+        vertical-align: middle !important; 
+        color: #ffffff !important;
+        background: transparent !important; 
+    }
+    
+    .table-submissions-clean td:first-child { border-radius: 12px 0 0 12px !important; }
+    .table-submissions-clean td:last-child { border-radius: 0 12px 12px 0 !important; }
+
+    .sub-id { font-family: 'Consolas', monospace; color: rgba(255, 255, 255, 0.6); font-size: 0.95rem; }
+    .sub-link { color: #ffffff !important; font-weight: 700; text-decoration: none; transition: 0.2s; }
+    .sub-link:hover { color: var(--cyber-blue) !important; }
+    .sub-text-muted { font-family: 'Consolas', monospace; color: rgba(255, 255, 255, 0.7); }
+
+    .badge-lang {
+        background: rgba(0, 212, 255, 0.05) !important;
+        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        color: var(--cyber-blue) !important;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-family: 'Consolas', monospace;
+        font-size: 0.85rem;
+    }
+
+    /* STATUS RANG MATRIXI */
+    .status-accepted { color: var(--neon-green) !important; font-weight: 700; }
+    .status-error { color: var(--neon-red) !important; font-weight: 700; }
+    .status-pending { color: var(--neon-orange) !important; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card p-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0 text-white">
+            <i class="fa-solid fa-terminal me-2" style="color: var(--cyber-blue);"></i> Urinishlar monitori
+        </h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-submissions-clean">
+            <thead>
+                <tr>
+                    <th width="10%">#</th>
+                    <th width="20%">Foydalanuvchi</th>
+                    <th width="20%">Masala</th>
+                    <th width="10%">Til</th>
+                    <th width="18%">Holati</th>
+                    <th width="10%">Vaqt</th>
+                    <th width="12%">Xotira</th>
+                    <th width="15%">Yuborilgan vaqt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td class="sub-id">#{{ sub.formatted_id }}</td>
+                    
+                    <td>
+                        <a href="#" class="sub-link"><i class="fa-solid fa-user-ninja me-2 text-muted small"></i>{{ sub.user.username }}</a>
+                    </td>
+                    
+                    <td>
+                        <a href="{% url 'problem_detail' sub.problem.id %}" class="sub-link">{{ sub.problem.title }}</a>
+                    </td>
+                    
+                    <td>
+                        <span class="badge-lang">{{ sub.language|lower }}</span>
+                    </td>
+                    
+                    <td>
+                        {% if sub.status_type == 'accepted' %}
+                            <span class="status-accepted"><i class="fa-solid fa-circle-check me-1"></i> {{ sub.status_display }}</span>
+                        {% elif sub.status_type == 'pending' %}
+                            <span class="status-pending"><i class="fa-solid fa-spinner fa-spin me-1"></i> {{ sub.status_display }}</span>
+                        {% else %}
+                            <span class="status-error"><i class="fa-solid fa-circle-xmark me-1"></i> {{ sub.status_display }}</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="sub-text-muted">{{ sub.execution_time }}</td>
+                    
+                    <td class="sub-text-muted">{{ sub.memory_used }}</td>
+                    
+                    <td class="text-white-50 small">{{ sub.created_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-code-branch d-block fs-2 mb-2"></i>
+                        Hozircha hech qanday kod yuborilmagan.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
