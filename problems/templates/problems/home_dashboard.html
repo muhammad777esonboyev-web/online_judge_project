@@ -22,6 +22,18 @@
         border-color: var(--neon-cyan);
         box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
     }
+    
+    /* 🌟 YANGI QO'SHILDI: Yozuvlar uchun yorqin kiber-dizayn */
+    .stat-title {
+        color: #e2e8f0; /* Yorqin oq-kulrang */
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        text-shadow: 0 0 10px rgba(0, 212, 255, 0.5); /* Neon porlash */
+        margin-bottom: 8px;
+    }
+
     .stat-number {
         font-family: 'Consolas', monospace;
         font-size: 1.8rem;
@@ -106,19 +118,19 @@
             <div class="row g-3">
                 <div class="col-6">
                     <div class="stat-mini-card text-center">
-                        <div class="text-muted small uppercase fw-bold mb-1">Masalalar</div>
+                        <div class="stat-title">Masalalar</div>
                         <div class="stat-number">{{ total_problems }}</div>
                     </div>
                 </div>
                 <div class="col-6">
                     <div class="stat-mini-card text-center">
-                        <div class="text-muted small uppercase fw-bold mb-1">Dasturchilar</div>
+                        <div class="stat-title">Dasturchilar</div>
                         <div class="stat-number">{{ total_users }}</div>
                     </div>
                 </div>
                 <div class="col-12">
                     <div class="stat-mini-card text-center py-3">
-                        <div class="text-muted small uppercase fw-bold mb-1">Jami Urinishlar</div>
+                        <div class="stat-title">Jami Urinishlar</div>
                         <div class="stat-number" style="color: #2ecc71;">{{ total_submissions }}</div>
                     </div>
                 </div>

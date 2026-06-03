@@ -17,7 +17,6 @@
         backdrop-filter: blur(20px);
         padding: 30px; 
         box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-        height: 100%;
         color: white;
     }
 
@@ -35,23 +34,17 @@
     #editor-wrapper {
         border: 1px solid rgba(0, 212, 255, 0.3); 
         border-radius: 15px; 
-        box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
-        background-color: #1e1e1e;
         padding: 5px; 
+        background-color: #1e1e1e;
     }
 
-    #editor-container { 
-        height: 500px; 
-        width: 100%; 
-        overflow: hidden; 
-    }
+    #editor-container { height: 450px; width: 100%; }
 
     .sample-box {
         background: rgba(0, 0, 0, 0.3);
         border-radius: 12px;
         padding: 15px;
         border-left: 4px solid var(--cyber-blue);
-        font-family: 'Consolas', monospace;
     }
 
     .copy-btn {
@@ -72,7 +65,6 @@
         padding: 18px; 
         font-weight: 800; 
         width: 100%; 
-        letter-spacing: 2px;
         text-transform: uppercase;
         transition: 0.3s;
     }
@@ -80,7 +72,7 @@
 </style>
 
 <div class="container py-4">
-    <a href="/problems/" class="btn btn-outline-info rounded-pill mb-3" style="font-weight: 800; letter-spacing: 1px;">
+    <a href="/problems/" class="btn btn-outline-info rounded-pill mb-3">
         <i class="fa-solid fa-arrow-left-long me-2"></i> ORQAGA
     </a>
 
@@ -88,27 +80,26 @@
         <div class="col-lg-5">
             <div class="info-card">
                 <h2 class="fw-bold mb-4">{{ problem.title }}</h2>
-                
                 <div class="problem-section-title"><i class="fa-solid fa-terminal me-2"></i> Masala bayoni</div>
                 <div class="text-white-50 mb-4">{{ problem.description|linebreaks }}</div>
                 
-                <div class="problem-section-title"><i class="fa-solid fa-microchip me-2"></i> Texnik cheklovlar</div>
+                <div class="problem-section-title"><i class="fa-solid fa-microchip me-2"></i> Cheklovlar</div>
                 <div class="mb-4">
-                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill me-2">{{ problem.time_limit }} s</span>
+                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill me-2">{{ problem.time_limit }} ms</span>
                     <span class="badge bg-info text-dark p-2 px-3 rounded-pill">{{ problem.memory_limit }} MB</span>
                 </div>
                 
                 <div class="problem-section-title"><i class="fa-solid fa-vial-circle-check me-2"></i> Test namunasi</div>
                 <div class="sample-box">
                     <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="d-flex justify-content-between mb-1">
                             <span class="text-info fw-bold small">KIRISH:</span>
                             <button type="button" class="copy-btn" onclick="nusxaOl('input-data', this)">Nusxa olish</button>
                         </div>
                         <pre id="input-data" class="m-0 text-white-50">{{ problem.test_cases.first.input_data }}</pre>
                     </div>
                     <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="d-flex justify-content-between mb-1">
                             <span class="text-info fw-bold small">CHIQISH:</span>
                             <button type="button" class="copy-btn" onclick="nusxaOl('output-data', this)">Nusxa olish</button>
                         </div>
@@ -133,10 +124,9 @@
                     <div id="editor-wrapper">
                         <div id="editor-container"></div>
                     </div>
-                    
                     <textarea id="hiddenCode" name="code" style="display:none;"></textarea>
 
-                    <button type="button" onclick="submirForm()" class="btn btn-submit mt-4">
+                    <button type="button" onclick="submitCode()" class="btn btn-submit mt-4">
                         YECHIMNI TEKSHIRISH <i class="fa-solid fa-bolt-lightning ms-2"></i>
                     </button>
                 </form>
@@ -160,35 +150,22 @@
     
     require(['vs/editor/editor.main'], function() {
         editor = monaco.editor.create(document.getElementById('editor-container'), {
-            value: '', 
+            value: '# Kodni shu yerga yozing...',
             language: 'python',
             theme: 'vs-dark',
-            automaticLayout: true,
-            fontSize: 16,
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            lineNumbers: "on",
-            roundedSelection: true,
-            readOnly: false,
-            padding: { top: 15 }
+            automaticLayout: true
         });
-
-        setTimeout(function() { editor.focus(); }, 500);
     });
 
-    function submirForm() {
+    function submitCode() {
         if (editor) {
-            const userCode = editor.getValue();
-            document.getElementById('hiddenCode').value = userCode;
+            document.getElementById('hiddenCode').value = editor.getValue();
             document.getElementById('submissionForm').submit();
         }
     }
 
     document.getElementById('langSelector').onchange = function() {
-        const lang = this.value === 'python' ? 'python' : 'cpp';
-        if (editor) {
-            monaco.editor.setModelLanguage(editor.getModel(), lang);
-        }
+        monaco.editor.setModelLanguage(editor.getModel(), this.value);
     };
 </script>
 {% endblock %}

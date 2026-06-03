@@ -24,4 +24,8 @@ urlpatterns = [
     path('blogs/', views.blogs_view, name='blogs_list'),
     path('help/', views.how_to_use_view, name='how_to_use'),
     path('team/', views.team_view, name='cyber_team'),
+    # 🔐 Kiber-xavfsizlik va Avtorizatsiya yo'nalishlari
+    path('login/', views.login_view, name='login_view'),
+    path('logout/', views.logout_view, name='logout_view'),
+    path('register/', views.register, name='register'),
 ]

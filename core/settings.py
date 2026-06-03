@@ -1,10 +1,13 @@
 import os
 from pathlib import Path
 
+# Asosiy papka
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Xavfsizlik va sozlamalar
 SECRET_KEY = 'django-insecure-judge-key'
 DEBUG = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'jazzmin',
@@ -48,6 +51,7 @@ TEMPLATES = [
     },
 ]
 
+# SERVER UCHUN BAZA (SQLite)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -55,22 +59,27 @@ DATABASES = {
     }
 }
 
-# O'ZBEKCHA SOZLAMALAR
 LANGUAGE_CODE = 'uz' 
 TIME_ZONE = 'Asia/Tashkent'
 USE_I18N = True
 USE_L10N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+# Statik fayllar
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'static_files'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Media fayllar
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = '/problems/'
 LOGOUT_REDIRECT_URL = 'login'
-# settings.py oxiriga qo'shing
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+
+# Jazzmin sozlamalari
 JAZZMIN_SETTINGS = {
     "site_title": "CyberLab Admin",
     "site_header": "CyberLab",
@@ -78,69 +87,9 @@ JAZZMIN_SETTINGS = {
     "welcome_sign": "CyberLab boshqaruv paneliga xush kelibsiz",
     "copyright": "CyberLab Ltd",
     "search_model": ["auth.User", "problems.Problem"],
-    "topmenu_links": [
-        {"name": "Bosh sahifa",  "url": "admin:index", "permissions": ["auth.view_user"]},
-        {"name": "Saytga o'tish", "url": "/problems/", "new_window": True},
-    ],
     "show_sidebar": True,
     "navigation_expanded": True,
-    "icons": {
-        "auth": "fas fa-users-cog",
-        "auth.user": "fas fa-user",
-        "problems.Problem": "fas fa-code",
-        "problems.TestCase": "fas fa-vial",
-        "problems.Submission": "fas fa-terminal",
-        "problems.Profile": "fas fa-id-card",
-    },
-    "site_logo": None, # Agar logotip bo'lsa yo'lini yozish mumkin
-    "appearance_icons": True,
+    "theme": "darkly",
 }
 
-JAZZMIN_UI_TUNER = {
-    "navbar_small_text": False,
-    "footer_small_text": False,
-    "body_small_text": False,
-    "brand_small_text": False,
-    "brand_colour": "navbar-dark",
-    "accent": "accent-info",
-    "navbar": "navbar-dark navbar-black", # To'q rangli tepa qism
-    "no_navbar_border": False,
-    "navbar_fixed": True,
-    "layout_boxed": False,
-    "footer_fixed": False,
-    "sidebar_fixed": True,
-    "sidebar": "sidebar-dark-info", # Yon panel ko'k/neon
-    "sidebar_nav_small_text": False,
-    "sidebar_disable_expand": False,
-    "sidebar_nav_child_indent": False,
-    "sidebar_nav_compact_style": False,
-    "sidebar_nav_legacy_style": False,
-    "sidebar_nav_flat_style": False,
-    "theme": "darkly", # ASOSIY DARK MODEMIZ SHU!
-    "dark_mode_theme": "darkly",
-    "button_classes": {
-        "primary": "btn-outline-info",
-        "secondary": "btn-outline-secondary",
-        "info": "btn-info",
-        "warning": "btn-warning",
-        "danger": "btn-danger",
-        "success": "btn-success"
-    }
-}
-# ================= EMAIL VA XAVFSIZLIK SOZLAMALARI =================
-
-# Haqiqiy email yuborish sozlamalari (Google SMTP)
-# Jonli tizimda (Production) ishlashi uchun bularni yoqasiz:
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'your_cyberlab_email@gmail.com'  # O'zingizning gmail pochtangiz
-EMAIL_HOST_PASSWORD = 'your_app_password'          # Google hisobingizdan olingan App Password
-DEFAULT_FROM_EMAIL = f"CyberLab Judge <{EMAIL_HOST_USER}>"
-
-# 🛠️ LOCALDA TEST QILISH UCHUN (Ixtiyoriy):
-# Agar google parolni hali sozlamagan bo'lsangiz, xatoni oldini olish uchun 
-# tepadagi SMTP qatorlarini o'chirib, pastdagi qatorni yoqib qo'ysangiz,
-# xatlar terminalda (console) chiroyli matn bo'lib ko'rinadi:
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

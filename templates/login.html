@@ -79,11 +79,26 @@
             outline: none;
         }
 
+        /* 👁️ KIBER-KO'ZCHA DIZAYNI */
+        .toggle-eye {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            color: rgba(0, 242, 255, 0.5);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.3s;
+        }
+        .toggle-eye:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
         .btn-cyber { 
             width: 100%; padding: 16px; border-radius: 12px; border: none;
             background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
             color: white; font-weight: 900; letter-spacing: 2px;
-            transition: 0.4s; margin-top: 15px;
+            transition: 0.4s margin-top: 15px;
             text-transform: uppercase;
         }
         .btn-cyber:hover { 
@@ -117,23 +132,56 @@
             <div class="small text-uppercase text-white-50 mt-1">Xavfsiz tizimga kirish</div>
         </div>
 
-       <form method="post">
-    {% csrf_token %}
-    <div class="input-group-custom">
-        <label class="form-label">FOYDALANUVCHI_IDENTIFIKATORI</label>
-        <input type="text" name="username" placeholder="Loginni kiriting" required>
+        {% if error %}
+            <div style="background: rgba(255, 0, 0, 0.1); border: 1px solid rgba(255, 0, 0, 0.4); color: #ff4d4d; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; text-align: center; font-weight: bold; text-shadow: 0 0 5px rgba(255,0,0,0.5);">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="input-group-custom">
+                <label class="form-label">FOYDALANUVCHI_IDENTIFIKATORI</label>
+                <input type="text" name="username" placeholder="Loginni kiriting" required autocomplete="off">
+            </div>
+            
+            <div class="input-group-custom" style="margin-bottom: 15px;">
+                <label class="form-label">XAVFSIZLIK_KALITI</label>
+                <input type="password" name="password" id="id_password" placeholder="Parolni kiriting" required style="padding-right: 45px;">
+                <i class="fa-solid fa-eye toggle-eye" id="togglePassword" title="Parolni ko'rsatish"></i>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; width: 100%; margin-bottom: 25px; padding-right: 5px;">
+                <a href="{% url 'password_reset' %}" style="color: var(--neon-cyan); font-size: 0.8rem; letter-spacing: 0.5px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 6px; text-decoration: none;">
+                    <i class="fa-solid fa-key" style="font-size: 0.75rem;"></i> Parolni unutdingizmi?
+                </a>
+            </div>
+            
+            <button type="submit" class="btn btn-cyber">KIRISH</button>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <span style="color: rgba(255,255,255,0.5); font-size: 0.85rem;">Kiber-tizimda hisobingiz yo'qmi?</span><br>
+                <a href="{% url 'register' %}" style="color: var(--neon-cyan); font-size: 0.9rem; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; text-decoration: none; margin-top: 8px; display: inline-block;">
+                    <i class="fa-solid fa-user-plus"></i> Ro'yxatdan o'tish
+                </a>
+            </div>
+
+        </form>
     </div>
-    
-    <div class="input-group-custom" style="margin-bottom: 15px;">
-        <label class="form-label">XAVFSIZLIK_KALITI</label>
-        <input type="password" name="password" placeholder="Parolni kiriting" required>
-    </div>
-    
-    <div style="display: flex; justify-content: flex-end; width: 100%; margin-bottom: 25px; padding-right: 5px;">
-        <a href="{% url 'password_reset' %}" style="color: var(--neon-cyan); font-size: 0.8rem; letter-spacing: 0.5px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; gap: 6px; text-decoration: none;">
-            <i class="fa-solid fa-key" style="font-size: 0.75rem;"></i> Parolni unutdingizmi?
-        </a>
-    </div>
-    
-    <button type="submit" class="btn btn-cyber">KIRISH</button>
-</form>
+
+    <script>
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#id_password');
+
+        togglePassword.addEventListener('click', function () {
+            // Parol tipini text/password ga o'zgartirish
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            
+            // Ikonkani o'zgartirish (Ochiq ko'z / Yopiq ko'z)
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

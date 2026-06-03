@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 🎨 SAYTNING GLOBAL KIBER-NEON RANG PALITRASI */
         :root { 
             --cyber-black: #020617; 
             --neon-cyan: #00f2ff; 
@@ -23,33 +22,10 @@
             position: relative;
         }
 
-        /* 🌊 TO'LQINSIMON FON */
-        .waves {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.08), transparent 85%);
-            z-index: -1;
-        }
+        .waves { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.08), transparent 85%); z-index: -1; }
+        .wave-svg { position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; opacity: 0.25; z-index: -1; }
+        .robot-overlay { position: fixed; right: 5%; bottom: 5%; font-size: 25rem; color: rgba(0, 242, 255, 0.03); transform: rotate(-10deg); pointer-events: none; z-index: -1; }
 
-        .wave-svg {
-            position: fixed;
-            bottom: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0.25;
-            z-index: -1;
-        }
-
-        /* 🤖 FONDA ROBOT BELGISI */
-        .robot-overlay {
-            position: fixed;
-            right: 5%; bottom: 5%;
-            font-size: 25rem;
-            color: rgba(0, 242, 255, 0.03);
-            transform: rotate(-10deg);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        /* 🪟 ASOSIY KIBER OYNA */
         .register-card { 
             width: 450px; 
             background: rgba(15, 23, 42, 0.85); 
@@ -60,7 +36,7 @@
             padding: 40px;
             color: white;
             animation: slideUp 0.8s ease-out;
-            margin: 40px 0; /* Kichik ekranlarda kesilmasligi uchun */
+            margin: 40px 0;
         }
 
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
@@ -69,8 +45,15 @@
         .card-header-custom i { font-size: 3rem; color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan); margin-bottom: 10px; }
         .card-header-custom h3 { font-weight: 900; letter-spacing: 3px; margin: 0; text-transform: uppercase; color: white; }
 
+        /* 🔘 TABLAR DIZAYNI (Email vs Telefon) */
+        .tab-container { display: flex; margin-bottom: 20px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 5px; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; color: rgba(255,255,255,0.5); font-weight: bold; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .tab-btn.active { background: rgba(0, 242, 255, 0.1); color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); border: 1px solid rgba(0, 242, 255, 0.3); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
         .form-label { color: var(--neon-cyan); font-size: 0.75rem; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px; display: block; }
-        
         .input-group-custom { position: relative; margin-bottom: 18px; }
         input { 
             width: 100%; background: rgba(255, 255, 255, 0.04) !important;
@@ -78,48 +61,29 @@
             color: #fff !important; padding: 14px; border-radius: 12px;
             transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        input:focus { 
-            border-color: var(--neon-cyan) !important;
-            box-shadow: 0 0 20px rgba(0, 242, 255, 0.4) !important;
-            background: rgba(0, 242, 255, 0.08) !important;
-            outline: none;
-        }
+        input:focus { border-color: var(--neon-cyan) !important; box-shadow: 0 0 20px rgba(0, 242, 255, 0.4) !important; background: rgba(0, 242, 255, 0.08) !important; outline: none; }
 
-        /* Ko'zcha (Parolni ko'rish) uchun dizayn */
-        .password-field { position: relative; }
-        .toggle-password { 
-            position: absolute; right: 15px; top: 50%; transform: translateY(-50%); 
-            cursor: pointer; color: rgba(0, 242, 255, 0.5); transition: 0.3s;
-        }
+        .toggle-password { position: absolute; right: 15px; top: 42px; cursor: pointer; color: rgba(0, 242, 255, 0.5); transition: 0.3s; font-size: 1.2rem;}
         .toggle-password:hover { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
 
         .btn-cyber { 
             width: 100%; padding: 16px; border-radius: 12px; border: none;
             background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
             color: white; font-weight: 900; letter-spacing: 2px;
-            transition: 0.4s; text-transform: uppercase; margin-top: 10px;
+            transition: 0.4s; text-transform: uppercase; margin-top: 10px; cursor: pointer;
         }
-        .btn-cyber:hover { 
-            filter: brightness(1.2); 
-            box-shadow: 0 0 35px rgba(0, 242, 255, 0.6);
-            transform: scale(1.03);
-        }
-
-        a { color: var(--neon-cyan); text-decoration: none; font-weight: 700; transition: 0.3s; }
-        a:hover { text-shadow: 0 0 10px var(--neon-cyan); color: white; }
+        .btn-cyber:hover { filter: brightness(1.2); box-shadow: 0 0 35px rgba(0, 242, 255, 0.6); transform: scale(1.03); }
+        
+        .alert-error { background: rgba(255, 0, 0, 0.1); border: 1px solid rgba(255, 0, 0, 0.4); color: #ff4d4d; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; text-align: center; font-weight: bold; }
+        .alert-success { background: rgba(0, 255, 0, 0.1); border: 1px solid rgba(0, 255, 0, 0.4); color: #00ff00; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; text-align: center; font-weight: bold; }
     </style>
 </head>
 <body>
 
     <div class="waves">
-        <svg class="wave-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <path fill="#00f2ff" fill-opacity="0.1" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
-        </svg>
+        <svg class="wave-svg" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#00f2ff" fill-opacity="0.1" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>
     </div>
-
-    <div class="robot-overlay">
-        <i class="fa-solid fa-robot"></i>
-    </div>
+    <div class="robot-overlay"><i class="fa-solid fa-robot"></i></div>
 
     <div class="register-card">
         <div class="card-header-custom">
@@ -128,25 +92,93 @@
             <div class="small text-white-50 mt-2">Yangi kiber-hisob yaratish</div>
         </div>
 
+        {% if errors %}
+            <div class="alert-error">
+                {% for error in errors %}
+                    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}<br>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        {% if success_message %}
+            <div class="alert-success">
+                <i class="fa-solid fa-circle-check"></i> {{ success_message }}
+            </div>
+        {% endif %}
+
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchTab('email-tab', this)"><i class="fa-solid fa-envelope"></i> Email orqali</button>
+            <button class="tab-btn" onclick="switchTab('phone-tab', this)"><i class="fa-solid fa-phone"></i> Telefon orqali</button>
+        </div>
+
         <form method="post">
             {% csrf_token %}
-            
-            <div class="input-group-custom">
-                <label class="form-label">USERNAME</label>
-                <input type="text" name="username" required placeholder="Taxallus tanlang">
-            </div>
-            
-            <div class="input-group-custom">
-                <label class="form-label">EMAIL MANZILI</label>
-                <input type="email" name="email" required placeholder="example@cyberlab.uz">
+            <input type="hidden" name="reg_method" id="reg_method" value="email">
+
+            <div id="email-tab" class="tab-content active">
+                <div class="input-group-custom">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" name="username_email" placeholder="Taxallus tanlang">
+                </div>
+                <div class="input-group-custom">
+                    <label class="form-label">EMAIL MANZILI</label>
+                    <input type="email" name="email" placeholder="example@cyberlab.uz">
+                </div>
+                <div class="input-group-custom">
+                    <label class="form-label">PAROL</label>
+                    <input type="password" name="password1_email" id="pwd1_email" placeholder="••••••••">
+                    <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd1_email', this)"></i>
+                </div>
             </div>
 
-            <div class="input-group-custom">
-                <label class="form-label">TELEFON RAQAMI</label>
-                <input type="text" name="phone_number" required placeholder="+998901234567">
+            <div id="phone-tab" class="tab-content">
+                <div class="input-group-custom">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" name="username_phone" placeholder="Taxallus tanlang">
+                </div>
+                <div class="input-group-custom">
+                    <label class="form-label">TELEFON RAQAMI</label>
+                    <input type="text" name="phone_number" placeholder="+998901234567">
+                </div>
+                <div class="input-group-custom">
+                    <label class="form-label">PAROL</label>
+                    <input type="password" name="password1_phone" id="pwd1_phone" placeholder="••••••••">
+                    <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd1_phone', this)"></i>
+                </div>
             </div>
-            
-            <div class="input-group-custom">
-                <label class="form-label">XAVFSIZLIK KALITI (PAROL)</label>
-                <div class="password-field">
-                    <input type="password" name="password1" id="id_password1" required placeholder="••••••••">
+
+            <button type="submit" class="btn-cyber">KIBER-HISOB YARATISH</button>
+
+            <div style="text-align: center; margin-top: 25px;">
+                <span style="color: rgba(255,255,255,0.5); font-size: 0.85rem;">Allaqachon hisobingiz bormi?</span><br>
+                <a href="{% url 'login_view' %}" style="display: inline-block; margin-top: 8px;">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Tizimga kirish
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function switchTab(tabId, btnElement) {
+            // Tab tugmalari rangini o'zgartirish
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Kontentni ko'rsatish/yashirish
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            // Backendga methodni yuborish
+            document.getElementById('reg_method').value = (tabId === 'email-tab') ? 'email' : 'phone';
+        }
+
+        function togglePwd(inputId, iconElement) {
+            const pwdInput = document.getElementById(inputId);
+            const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            pwdInput.setAttribute('type', type);
+            iconElement.classList.toggle('fa-eye');
+            iconElement.classList.toggle('fa-eye-slash');
+        }
+    </script>
+</body>
+</html>
