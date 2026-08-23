@@ -1,12 +1,169 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.forms import PasswordResetForm
-from .models import Problem, Submission, Profile, Contest, CyberCourse
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from .forms import ContestTeamForm, EmailPasswordResetForm, UserRegisterForm
+from .models import Problem, Submission, Profile, Contest, ContestTeam, CyberCourse
 from .judge import run_code
+from .security import validate_uploaded_file
+
+
+def _normalize_submission_status(status_value):
+    if status_value is None:
+        return 'pending'
+
+    normalized = str(status_value).strip().lower()
+    aliases = {
+        'qabul qilindi': 'accepted',
+        'accepted': 'accepted',
+        'success': 'accepted',
+        'xato javob': 'wrong_answer',
+        'wrong answer': 'wrong_answer',
+        'vaqt cheklovi': 'time_limit',
+        'time limit exceeded': 'time_limit',
+        'xotira cheklovi': 'memory_limit',
+        'memory limit exceeded': 'memory_limit',
+        'runtime error': 'runtime_error',
+        'dastur xatosi': 'runtime_error',
+        'kompilyatsiya xatosi': 'compile_error',
+        'compilation error': 'compile_error',
+        'kutilmoqda': 'pending',
+        'pending': 'pending',
+        'tekshirilmoqda': 'pending',
+        'bajarilishda xatolik': 'runtime_error',
+    }
+    return aliases.get(normalized, normalized)
+
+
+def _get_submission_status_label(status_value):
+    status_key = _normalize_submission_status(status_value)
+    labels = {
+        'accepted': 'Qabul qilindi',
+        'wrong_answer': 'Noto\'g\' javob',
+        'time_limit': 'Vaqt cheklovi',
+        'memory_limit': 'Xotira cheklovi',
+        'runtime_error': 'Runtime xatosi',
+        'compile_error': 'Kompilyatsiya xatosi',
+        'pending': 'Kutilmoqda',
+    }
+    return labels.get(status_key, str(status_value or 'Kutilmoqda'))
+
+
+def _format_activity_label(last_active):
+    if last_active is None:
+        return 'Faol emas'
+
+    delta = timezone.now() - last_active
+    if delta.days >= 30:
+        months = max(1, delta.days // 30)
+        return f'{months} oy avval'
+    if delta.days >= 7:
+        weeks = max(1, delta.days // 7)
+        return f'{weeks} hafta avval'
+    if delta.days >= 1:
+        return f'{delta.days} kun avval'
+    if delta.seconds >= 3600:
+        hours = max(1, delta.seconds // 3600)
+        return f'{hours} soat avval'
+    if delta.seconds >= 60:
+        minutes = max(1, delta.seconds // 60)
+        return f'{minutes} daqiqa avval'
+    return 'hozirda'
+
+
+def _get_contest_problem_results(contest, user):
+    submissions = Submission.objects.filter(contest=contest, user=user).order_by('created_at')
+    results = []
+    total_solved = 0
+    total_penalty = 0
+
+    for problem in contest.problems.all().order_by('id'):
+        problem_submissions = submissions.filter(problem=problem)
+        wrong_attempts = 0
+        accepted_submission = None
+        accepted_penalty = 0
+
+        for sub in problem_submissions:
+            status_key = _normalize_submission_status(sub.status)
+            if status_key == 'accepted':
+                accepted_submission = sub
+                break
+            if status_key not in {'pending', 'compile_error'}:
+                wrong_attempts += 1
+
+        if accepted_submission is not None:
+            total_solved += 1
+            contest_start = contest.start_time
+            elapsed_minutes = int((accepted_submission.created_at - contest_start).total_seconds() // 60)
+            accepted_penalty = elapsed_minutes + (wrong_attempts * 20)
+            total_penalty += accepted_penalty
+            solved = True
+        else:
+            solved = False
+
+        results.append({
+            'problem': problem,
+            'solved': solved,
+            'failed_attempts': wrong_attempts,
+            'penalty': accepted_penalty,
+        })
+
+    return {
+        'results': results,
+        'total_solved': total_solved,
+        'total_penalty': total_penalty,
+    }
+
+
+def _get_team_contest_problem_results(contest, team):
+    member_ids = list(team.members.values_list('id', flat=True))
+    submissions = Submission.objects.filter(contest=contest, user_id__in=member_ids).order_by('created_at')
+    results = []
+    total_solved = 0
+    total_penalty = 0
+
+    for problem in contest.problems.all().order_by('id'):
+        problem_submissions = submissions.filter(problem=problem)
+        wrong_attempts = 0
+        accepted_submission = None
+        accepted_penalty = 0
+
+        for sub in problem_submissions:
+            status_key = _normalize_submission_status(sub.status)
+            if status_key == 'accepted':
+                accepted_submission = sub
+                break
+            if status_key not in {'pending', 'compile_error'}:
+                wrong_attempts += 1
+
+        if accepted_submission is not None:
+            total_solved += 1
+            contest_start = contest.start_time
+            elapsed_minutes = int((accepted_submission.created_at - contest_start).total_seconds() // 60)
+            accepted_penalty = elapsed_minutes + (wrong_attempts * 20)
+            total_penalty += accepted_penalty
+            solved = True
+        else:
+            solved = False
+
+        results.append({
+            'problem': problem,
+            'solved': solved,
+            'failed_attempts': wrong_attempts,
+            'penalty': accepted_penalty,
+        })
+
+    return {
+        'results': results,
+        'total_solved': total_solved,
+        'total_penalty': total_penalty,
+    }
+
 
 # 1. BOSH SAHIFA
 def home_dashboard(request):
@@ -14,58 +171,196 @@ def home_dashboard(request):
         'total_users': User.objects.count(),
         'total_problems': Problem.objects.count(),
         'total_submissions': Submission.objects.count(),
-        'recent_contests': Contest.objects.all().order_by('-start_time')[:3],
+        'recent_contests': Contest.objects.order_by('-start_time')[:3],
     })
 
 # 2. FOYDALANUVCHILAR
 def user_list(request):
-    users = User.objects.annotate(solved=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True))
-    for u in users: u.robo_rating = u.solved * 10
-    users = sorted(users, key=lambda x: x.robo_rating, reverse=True)
-    for idx, u in enumerate(users): u.rank = idx + 1
+    users = User.objects.select_related('profile').annotate(
+        solved=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True),
+        total_attempts=Count('u_submissions', distinct=True),
+    ).order_by('-solved', 'username')
+    for u in users:
+        u.robo_rating = (u.solved or 0) * 10
+        u.rank = 0
+    for idx, u in enumerate(users, start=1):
+        u.rank = idx
     return render(request, 'problems/user_list.html', {'users': users})
 
 # 3. MASALALAR
 def problem_list(request):
-    problems = Problem.objects.all().order_by('id')
-    for p in problems:
+    search_query = (request.GET.get('q') or '').strip()
+    difficulty_filter = (request.GET.get('difficulty') or '').strip().lower()
+    unsolved_only = request.GET.get('unsolved') == 'on'
+
+    queryset = Problem.objects.annotate(
+        solver_count=Count('p_submissions', filter=Q(p_submissions__status='Qabul qilindi'), distinct=True),
+        total_unique_attempts=Count('p_submissions', distinct=True),
+    ).order_by('id')
+    if search_query:
+        queryset = queryset.filter(Q(title__icontains=search_query) | Q(category_name__icontains=search_query))
+
+    problems = []
+    for p in queryset:
         p.formatted_id = f"A{p.id:04d}"
-        s = Submission.objects.filter(problem=p, status='Qabul qilindi').values('user').distinct().count()
-        a = Submission.objects.filter(problem=p).values('user').distinct().count()
-        p.dynamic_difficulty = f"{int((1 - (s/a))*100)}%" if a > 0 else "0%"
+        solver_count = p.solver_count or 0
+        total_unique_attempts = p.total_unique_attempts or 0
+        acceptance_rate = int((solver_count / total_unique_attempts) * 100) if total_unique_attempts > 0 else 0
+        p.dynamic_difficulty = f"{acceptance_rate}%"
+        p.acceptance_rate = acceptance_rate
+        p.solver_count = solver_count
+
+        if acceptance_rate >= 70:
+            p.difficulty_label = 'Easy'
+            p.difficulty_tone = 'easy'
+        elif acceptance_rate >= 35:
+            p.difficulty_label = 'Medium'
+            p.difficulty_tone = 'medium'
+        else:
+            p.difficulty_label = 'Hard'
+            p.difficulty_tone = 'hard'
+
         p.user_status = None
+        p.status_label = 'Unsolved'
         if request.user.is_authenticated:
             sub = Submission.objects.filter(user=request.user, problem=p)
-            if sub.filter(status='Qabul qilindi').exists(): p.user_status = 'passed'
-            elif sub.exists(): p.user_status = 'failed'
-    return render(request, 'problems/problems_list.html', {'problems': problems})
+            if sub.filter(status='Qabul qilindi').exists():
+                p.user_status = 'passed'
+                p.status_label = 'Solved'
+            elif sub.exists():
+                p.user_status = 'failed'
+                p.status_label = 'Attempted'
+
+        if difficulty_filter and p.difficulty_tone != difficulty_filter:
+            continue
+        if unsolved_only and p.user_status is not None:
+            continue
+
+        problems.append(p)
+
+    paginator = Paginator(problems, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'problems/problems_list.html', {
+        'problems': page_obj,
+        'search_query': search_query,
+        'difficulty_filter': difficulty_filter,
+        'unsolved_only': 'on' if unsolved_only else '',
+        'page_obj': page_obj,
+        'paginator': paginator,
+    })
 
 # 4. MASALA DETALI (JUDGE MANTIQI)
 def problem_detail(request, problem_id):
     problem = get_object_or_404(Problem, id=problem_id)
+    contest_id = request.GET.get('contest') or request.POST.get('contest')
+    contest = get_object_or_404(Contest, id=contest_id) if contest_id else None
+
     if request.method == 'POST' and request.user.is_authenticated:
-        code = request.POST.get('code')
-        lang = request.POST.get('language')
-        sub = Submission.objects.create(problem=problem, user=request.user, code=code, language=lang, status='Kutilmoqda')
-        
+        code = request.POST.get('code') or ''
+        lang = request.POST.get('language') or 'python'
+        contest_team = None
+        if contest is not None:
+            contest_team = contest.teams.filter(members=request.user).first()
+        sub = Submission.objects.create(
+            problem=problem,
+            user=request.user,
+            code=code,
+            language=lang,
+            status='pending',
+            contest=contest,
+            contest_team=contest_team,
+        )
+
         all_passed = True
         max_t, max_m = 0, 0
+        final_status = 'accepted'
+
         for test in problem.test_cases.all():
             res, out, t, m = run_code(lang, code, test.input_data, problem.time_limit)
             max_t, max_m = max(max_t, t), max(max_m, m)
-            if res != "Success" or str(out).strip() != str(test.expected_output).strip():
-                sub.status = res if res != "Success" else "Xato javob"
-                all_passed = False; break
-        if all_passed: sub.status = "Qabul qilindi"
-        sub.execution_time, sub.memory_used = f"{max_t} ms", f"{max_m} KB"
+            if res == 'Success' and str(out).strip() == str(test.expected_output).strip():
+                continue
+
+            final_status = 'wrong_answer'
+            if res == 'Vaqt cheklovi':
+                final_status = 'time_limit'
+            elif res == 'Xotira cheklovi':
+                final_status = 'memory_limit'
+            elif res == 'Bajarilishda xatolik':
+                final_status = 'runtime_error'
+            elif res == 'Kompilyatsiya xatosi':
+                final_status = 'compile_error'
+            all_passed = False
+            break
+
+        if all_passed:
+            final_status = 'accepted'
+
+        sub.status = final_status
+        sub.execution_time = max_t
+        sub.memory_used = max_m
         sub.save()
+
+        if contest and contest.participants.filter(id=request.user.id).exists():
+            redirect_target = 'contest_detail'
+            return redirect(redirect_target, contest_id=contest.id)
         return redirect('submissions_list')
-    return render(request, 'problems/problem_detail.html', {'problem': problem})
+
+    user_submissions = []
+    if request.user.is_authenticated:
+        user_submissions = Submission.objects.filter(problem=problem, user=request.user).order_by('-created_at')
+        for submission in user_submissions:
+            submission.status_label = _get_submission_status_label(submission.status)
+
+    return render(request, 'problems/problem_detail.html', {
+        'problem': problem,
+        'contest': contest,
+        'user_submissions': user_submissions,
+    })
 
 # 5. REYTING
 def leaderboard(request):
-    users = User.objects.annotate(s=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)).order_by('-s')
-    return render(request, 'problems/leaderboard.html', {'users': users})
+    search_query = (request.GET.get('q') or '').strip()
+    queryset = User.objects.annotate(
+        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+    )
+
+    if search_query:
+        queryset = queryset.filter(
+            Q(username__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query)
+        )
+
+    users = list(queryset)
+    for user in users:
+        user.solved_count = user.solved_count or 0
+        user.robo_rating = user.solved_count * 120
+        user.display_name = user.get_full_name() or user.username
+        profile = getattr(user, 'profile', None)
+        user.school_label = getattr(profile, 'school', None) or 'CyberLab jamoasi'
+        user.activity_label = _format_activity_label(user.last_login or user.date_joined)
+
+    users.sort(key=lambda u: (-u.solved_count, -u.robo_rating, u.username.lower()))
+    for rank, user in enumerate(users, start=1):
+        user.rank = rank
+
+    active_users = list(
+        User.objects.exclude(last_login__isnull=True)
+        .annotate(last_seen=Count('u_submissions'))
+        .order_by('-last_login')[:8]
+    )
+    for user in active_users:
+        user.display_name = user.get_full_name() or user.username
+        user.activity_label = _format_activity_label(user.last_login)
+
+    return render(request, 'problems/leaderboard.html', {
+        'users': users,
+        'active_users': active_users,
+        'search_query': search_query,
+    })
 
 # 6. MONITOR (TO'G'RILANGAN)
 def submissions_list(request):
@@ -83,44 +378,378 @@ def submissions_list(request):
 
 # 7-18. BOSHQA FUNKSIYALAR
 def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('home_dashboard')
+
     if request.method == 'POST':
-        u = authenticate(request, username=request.POST.get('username'), password=request.POST.get('password'))
-        if u: login(request, u); return redirect('home_dashboard')
-        return render(request, 'login.html', {'error': 'Xato!'})
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password') or ''
+        user = authenticate(request, email=email, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect('home_dashboard')
+        return render(request, 'login.html', {'error': 'Email yoki parol noto\'g\'ri. Iltimos, ma\'lumotlarni tekshirib qayta urinib ko\'ring.'})
     return render(request, 'login.html')
 
-def logout_view(request): logout(request); return redirect('login_view')
+
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+    return redirect('login_view')
+
 
 def register(request):
     if request.method == 'POST':
-        u = request.POST.get('username_email') or request.POST.get('username_phone')
-        p = request.POST.get('password1_email') or request.POST.get('password1_phone')
-        user = User.objects.create_user(username=u, password=p)
-        user.is_active = True; user.save()
-        Profile.objects.create(user=user); login(request, user); return redirect('home_dashboard')
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password1') or ''
+        confirm_password = request.POST.get('password2') or ''
+
+        errors = []
+        if not username:
+            errors.append('Foydalanuvchi nomini kiriting.')
+        if not email:
+            errors.append('Gmail manzilini kiriting.')
+        if not password:
+            errors.append('Parolni kiriting.')
+        if password and confirm_password and password != confirm_password:
+            errors.append('Parollar bir-biriga mos kelmayapti.')
+
+        if email and '@' in email:
+            domain = email.rsplit('@', 1)[1].lower()
+            if domain not in {'gmail.com', 'googlemail.com'}:
+                errors.append('Faqat Gmail yoki Google Mail manzillariga ruxsat beriladi.')
+            if User.objects.filter(email__iexact=email).exists():
+                errors.append('Bu Gmail manzili allaqachon ro\'yxatdan o\'tgan.')
+
+        if username and User.objects.filter(username__iexact=username).exists():
+            errors.append('Bu foydalanuvchi nomi allaqachon mavjud.')
+
+        if password and len(password) < 8:
+            errors.append('Parol kamida 8 ta belgidan iborat bo\'lishi kerak.')
+
+        if errors:
+            return render(request, 'register.html', {'errors': errors})
+
+        safe_username = username
+        if User.objects.filter(username__iexact=safe_username).exists():
+            base = safe_username[:20].strip() or 'cyberlab'
+            suffix = 1
+            while User.objects.filter(username__iexact=f'{base}{suffix}').exists():
+                suffix += 1
+            safe_username = f'{base}{suffix}'
+
+        user = User.objects.create_user(username=safe_username, email=email, password=password)
+        user.is_active = True
+        user.save()
+        Profile.objects.get_or_create(user=user)
+        return redirect('login_view')
     return render(request, 'register.html')
+
 
 def activate(request, uidb64, token): return redirect('login_view')
 
+
 def password_reset_request(request):
-    if request.method == "POST":
-        if request.POST.get('reset_method') == 'email':
-            form = PasswordResetForm(request.POST)
-            if form.is_valid(): form.save(request=request); return redirect('password_reset_done')
-        return render(request, 'password_reset_done.html', {'message': 'SMS yuborildi!'})
+    if request.method == 'POST':
+        form = EmailPasswordResetForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data['email']
+            user = User.objects.filter(email__iexact=email).first()
+            if user is not None:
+                from django.contrib.auth.tokens import default_token_generator
+                from django.core.mail import BadHeaderError, send_mail
+                from django.utils.encoding import force_bytes
+                from django.utils.http import urlsafe_base64_encode
+                from smtplib import SMTPException, SMTPSenderRefused
+
+                uid = urlsafe_base64_encode(force_bytes(user.pk))
+                token = default_token_generator.make_token(user)
+                reset_link = request.build_absolute_uri(f'/password-reset/confirm/{uid}/{token}/')
+                message = (
+                    f"Salom {user.username},\n\n"
+                    f"CyberLab parolingizni tiklash uchun quyidagi havoladan foydalaning:\n{reset_link}\n\n"
+                    "Agar bu so'rovni siz yubormagan bo'lsangiz, bu xabarni e'tiborsiz qoldirishingiz mumkin."
+                )
+                try:
+                    send_mail(
+                        subject='CyberLab – parolni tiklash havolasi',
+                        message=message,
+                        from_email=None,
+                        recipient_list=[email],
+                        fail_silently=False,
+                    )
+                except (SMTPException, SMTPSenderRefused, BadHeaderError):
+                    return render(
+                        request,
+                        'password_reset.html',
+                        {'error': 'Pochta jo\'natish vaqtincha ishlamayapti. Iltimos, Gmail ma\'lumotlari sozlanmaguncha keyinroq urinib ko\'ring. Bu xatolik foydalanuvchiga ko\'rsatilmagan holda boshqariladi.'},
+                    )
+            return redirect('password_reset_done')
+        return render(request, 'password_reset.html', {'errors': form.errors.get('email', [])})
     return render(request, 'password_reset.html')
 
-def password_reset_done_view(request): return render(request, 'password_reset_done.html', {'message': 'Havola yuborildi!'})
+
+def password_reset_done_view(request):
+    return render(request, 'password_reset_done.html', {'message': 'Agar kiritilgan Gmail manzili tizimda mavjud bo\'lsa, parolni tiklash havolasi yuborildi.'})
+
+def user_profile(request, user_id):
+    user = get_object_or_404(User, pk=user_id)
+    profile_obj, _ = Profile.objects.get_or_create(user=user)
+    submissions = Submission.objects.filter(user=user).select_related('problem', 'contest').order_by('-created_at')
+    accepted = submissions.filter(status='Qabul qilindi')
+    solved_problem_ids = list(accepted.values_list('problem_id', flat=True).distinct())
+    solved_problems = Problem.objects.filter(id__in=solved_problem_ids).order_by('title')
+    solved_count = len(solved_problem_ids)
+    contest_score = (accepted.filter(contest__isnull=False).count() * 120) + (solved_count * 40)
+    total_submissions = submissions.count()
+
+    leaderboard_users = User.objects.annotate(
+        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+    ).order_by('-solved_count', 'username')
+    rank = 1
+    for idx, ranking_user in enumerate(leaderboard_users, start=1):
+        if ranking_user.pk == user.pk:
+            rank = idx
+            break
+
+    rating = solved_count * 120 + contest_score
+    display_name = user.get_full_name() or user.username
+    school_label = getattr(profile_obj, 'school', None) or 'CyberLab jamoasi'
+
+    return render(request, 'problems/user_profile.html', {
+        'profile_user': user,
+        'profile_obj': profile_obj,
+        'display_name': display_name,
+        'school_label': school_label,
+        'solved_count': solved_count,
+        'contest_score': contest_score,
+        'total_submissions': total_submissions,
+        'rank': rank,
+        'rating': rating,
+        'solved_problems': solved_problems,
+        'submission_history': submissions[:10],
+    })
+
 
 @login_required
-def profile(request): return render(request, 'problems/profile.html', {'user_profile': Profile.objects.get_or_create(user=request.user)[0]})
+def profile(request):
+    profile_obj, _ = Profile.objects.get_or_create(user=request.user)
 
-def contest_list(request): return render(request, 'problems/contest_list.html', {'contests': Contest.objects.all()})
-def contest_detail(request, contest_id): return render(request, 'problems/contest_detail.html', {'contest': get_object_or_404(Contest, id=contest_id)})
+    if request.method == 'POST' and request.FILES.get('image'):
+        uploaded_image = request.FILES['image']
+        try:
+            validate_uploaded_file(uploaded_image, max_size_mb=5, allowed_extensions={'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'})
+        except ValidationError as exc:
+            messages.error(request, f'Rasm yuklashda xatolik: {exc}')
+            return redirect('profile')
+
+        profile_obj.image = uploaded_image
+        profile_obj.save()
+        messages.success(request, 'Profil rasmi muvaffaqiyatli yangilandi.')
+        return redirect('profile')
+
+    all_submissions = Submission.objects.filter(user=request.user)
+    accepted_submissions = all_submissions.filter(status='Qabul qilindi')
+    solved_problems = accepted_submissions.values('problem_id').distinct().count()
+    total_system_problems = Problem.objects.count() or 1
+    solved_percentage = round((solved_problems / total_system_problems) * 100) if total_system_problems else 0
+
+    all_users = User.objects.annotate(
+        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+    )
+    sorted_users = sorted(all_users, key=lambda u: (-u.solved_count, u.username.lower()))
+    robo_rank = next((index for index, user in enumerate(sorted_users, start=1) if user.id == request.user.id), len(sorted_users))
+    robo_rating = solved_problems * 120
+
+    lang_rows = []
+    for row in all_submissions.values('language').annotate(total=Count('id')).order_by('-total')[:6]:
+        lang_name = row['language'] or 'NoName'
+        total = row['total']
+        accepted = all_submissions.filter(language=lang_name, status='Qabul qilindi').count()
+        errors = all_submissions.filter(language=lang_name).exclude(status='Qabul qilindi').count()
+        lang_rows.append({
+            'name': lang_name,
+            'accepted': accepted,
+            'total': total,
+            'errors': errors,
+        })
+
+    total_accepted = accepted_submissions.count()
+    total_errors = all_submissions.exclude(status='Qabul qilindi').count()
+    total_all_attempts = all_submissions.count()
+
+    return render(request, 'problems/profile.html', {
+        'user_profile': profile_obj,
+        'solved_problems': solved_problems,
+        'total_system_problems': total_system_problems,
+        'solved_percentage': solved_percentage,
+        'robo_rank': robo_rank,
+        'robo_rating': robo_rating,
+        'lang_matrix': lang_rows,
+        'total_accepted': total_accepted,
+        'total_errors': total_errors,
+        'total_all_attempts': total_all_attempts,
+    })
+
+def contest_list(request):
+    query = (request.GET.get('q') or '').strip()
+    raw_status = (request.GET.get('status') or request.GET.get('tab') or 'all').strip().lower()
+    now = timezone.now()
+
+    mapped_status = {
+        'all': 'all',
+        'barchasi': 'all',
+        'active': 'active',
+        'davom-etayotgan': 'active',
+        'ongoing': 'active',
+        'upcoming': 'upcoming',
+        'kutilayotgan': 'upcoming',
+        'future': 'upcoming',
+        'ended': 'ended',
+        'tugagan': 'ended',
+        'finished': 'ended',
+    }.get(raw_status, 'all')
+
+    contests = Contest.objects.order_by('-start_time').select_related()
+    if query:
+        contests = contests.filter(title__icontains=query)
+
+    filtered = []
+    for contest in contests:
+        status_key = contest.computed_status
+        if mapped_status == 'all' or status_key == mapped_status:
+            filtered.append(contest)
+
+    return render(request, 'problems/contest_list.html', {
+        'contests': filtered,
+        'search_query': query,
+        'active_tab': mapped_status,
+        'status_filter': mapped_status,
+        'now': now,
+    })
+
+
+def contest_detail(request, contest_id):
+    contest = get_object_or_404(Contest, id=contest_id)
+    contest_status = contest.computed_status
+    can_access = contest_status in {'active', 'ended'}
+    problems = contest.problems.all().order_by('id')
+    submissions = Submission.objects.filter(contest=contest).select_related('user', 'problem', 'contest_team').order_by('-created_at')
+    participants = contest.participants.all().order_by('username')
+    is_registered = request.user.is_authenticated and contest.participants.filter(id=request.user.id).exists()
+    teams = ContestTeam.objects.filter(contest=contest).prefetch_related('members').order_by('team_name')
+    contest_data = []
+
+    for team in teams:
+        summary = _get_team_contest_problem_results(contest, team)
+        contest_data.append({
+            'team': team,
+            'problem_list': summary['results'],
+            'total_solved': summary['total_solved'],
+            'total_penalty': summary['total_penalty'],
+            'members': list(team.members.all()),
+        })
+
+    contest_data.sort(key=lambda item: (-item['total_solved'], item['total_penalty'], item['team'].team_name.lower()))
+    for index, item in enumerate(contest_data, start=1):
+        item['rank'] = index
+
+    team_form = ContestTeamForm()
+    user_team = None
+    if request.user.is_authenticated:
+        user_team = contest.teams.filter(members=request.user).first()
+
+    return render(request, 'problems/contest_detail.html', {
+        'contest': contest,
+        'contest_status': contest_status,
+        'can_access': can_access,
+        'problems': problems,
+        'participants': participants,
+        'submissions': submissions,
+        'contestants': contest_data,
+        'is_registered': is_registered,
+        'team_form': team_form,
+        'user_team': user_team,
+        'time_to_start': max(0, int((contest.start_time - timezone.now()).total_seconds() * 1000)) if contest_status == 'upcoming' else 0,
+    })
+
+
 @login_required
 def register_contest(request, contest_id):
-    c = get_object_or_404(Contest, id=contest_id); c.participants.add(request.user); return redirect('contest_detail', contest_id=c.id)
-def contest_scoreboard(request, contest_id): return render(request, 'problems/contest_scoreboard.html', {'contest': get_object_or_404(Contest, id=contest_id)})
+    c = get_object_or_404(Contest, id=contest_id)
+    c.participants.add(request.user)
+    return redirect('contest_detail', contest_id=c.id)
+
+
+@login_required
+def create_team(request, contest_id):
+    contest = get_object_or_404(Contest, id=contest_id)
+    if timezone.now() >= contest.start_time:
+        messages.error(request, 'Jamoa tuzish uchun musobaqa boshlanishidan oldin vaqt borligi kerak.')
+        return redirect('contest_detail', contest_id=contest.id)
+
+    if contest.teams.filter(members=request.user).exists():
+        messages.info(request, 'Siz allaqachon bu musobaqada jamoaga a\'zo bo\'lgansiz.')
+        return redirect('contest_detail', contest_id=contest.id)
+
+    if request.method == 'POST':
+        form = ContestTeamForm(request.POST)
+        if form.is_valid():
+            team_name = form.cleaned_data['team_name'].strip()
+            invited = []
+            seen = set()
+            for token in form.cleaned_data['members']:
+                user = User.objects.filter(username__iexact=token).first() or User.objects.filter(email__iexact=token).first()
+                if user is None:
+                    messages.error(request, f'"{token}" foydalanuvchi topilmadi.')
+                    return redirect('contest_detail', contest_id=contest.id)
+                if user.id == request.user.id:
+                    continue
+                if user.id not in seen:
+                    seen.add(user.id)
+                    invited.append(user)
+            if len(invited) < 1:
+                messages.error(request, 'Jamoaga kamida bitta boshqa ishtirokchini qo\'shing.')
+                return redirect('contest_detail', contest_id=contest.id)
+            team = ContestTeam.objects.create(contest=contest, team_name=team_name, created_by=request.user)
+            team.members.add(request.user, *invited)
+            contest.participants.add(request.user, *invited)
+            messages.success(request, 'Jamoa muvaffaqiyatli yaratildi.')
+            return redirect('contest_detail', contest_id=contest.id)
+        messages.error(request, 'Jamoa ma\'lumotlari to\'liq kiritilmadi.')
+        return redirect('contest_detail', contest_id=contest.id)
+
+    return redirect('contest_detail', contest_id=contest.id)
+
+
+def contest_scoreboard(request, contest_id):
+    contest = get_object_or_404(Contest, id=contest_id)
+    contest_status = contest.computed_status
+    problems = contest.problems.all().order_by('id')
+    teams = ContestTeam.objects.filter(contest=contest).prefetch_related('members').order_by('team_name')
+    contest_data = []
+
+    for team in teams:
+        summary = _get_team_contest_problem_results(contest, team)
+        contest_data.append({
+            'team': team,
+            'problem_list': summary['results'],
+            'total_solved': summary['total_solved'],
+            'total_penalty': summary['total_penalty'],
+            'members': list(team.members.all()),
+        })
+
+    contest_data.sort(key=lambda item: (-item['total_solved'], item['total_penalty'], item['team'].team_name.lower()))
+    for index, item in enumerate(contest_data, start=1):
+        item['rank'] = index
+
+    return render(request, 'problems/contest_scoreboard.html', {
+        'contest': contest,
+        'contest_status': contest_status,
+        'problems': problems,
+        'contestants': contest_data,
+    })
 
 def notifications_view(request): return render(request, 'problems/stub_page.html', {'title': 'Bildirishnomalar'})
 def tests_view(request): return render(request, 'problems/tests_list.html', {'tests': Contest.objects.all()})

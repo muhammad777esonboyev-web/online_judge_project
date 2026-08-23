@@ -124,7 +124,7 @@
     
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <h2 class="fw-bold text-white m-0"><i class="fa-solid fa-graduation-cap me-2" style="color: var(--cyber-blue);"></i> {{ contest.title }}</h2>
-        {% if contest.is_pending %}
+        {% if contest_status == 'upcoming' %}
         <div class="text-md-end">
             <div class="timer-label text-muted small uppercase mb-1">Boshlanishiga qoldi</div>
             <div id="countdown-timer">00:00:00</div>
@@ -133,13 +133,11 @@
     </div>
 
     <div class="contest-nav-tabs d-flex border-bottom border-secondary pb-3 mb-4 overflow-auto nav" id="contestTab" role="tablist">
-        <button class="nav-link active" id="haqida-tab" data-bs-toggle="tab" data-bs-target="#haqida" type="button" role="tab"><i class="fa-solid fa-circle-info me-2"></i> Olimpiada haqida</button>
+        <button class="nav-link active" id="haqida-tab" data-bs-toggle="tab" data-bs-target="#haqida" type="button" role="tab"><i class="fa-solid fa-circle-info me-2"></i> Musobaqa haqida</button>
         
-        {% with can_access=contest.is_finished|default:is_registered %}
-        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="masalalar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#masalalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-code me-2"></i> Masalalar</button>
-        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="natijalar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#natijalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-chart-column me-2"></i> Natijalar</button>
-        <button class="nav-link {% if contest.is_pending or not can_access %}disabled{% endif %}" id="urinishlar-tab" {% if can_access and not contest.is_pending %}data-bs-toggle="tab" data-bs-target="#urinishlar"{% endif %} type="button" role="tab"><i class="fa-solid fa-terminal me-2"></i> Urinishlar</button>
-        {% endwith %}
+        <button class="nav-link {% if contest_status == 'upcoming' or not can_access %}disabled{% endif %}" id="masalalar-tab" {% if can_access and contest_status != 'upcoming' %}data-bs-toggle="tab" data-bs-target="#masalalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-code me-2"></i> Masalalar</button>
+        <button class="nav-link {% if contest_status == 'upcoming' or not can_access %}disabled{% endif %}" id="natijalar-tab" {% if can_access and contest_status != 'upcoming' %}data-bs-toggle="tab" data-bs-target="#natijalar"{% endif %} type="button" role="tab"><i class="fa-solid fa-chart-column me-2"></i> Natijalar</button>
+        <button class="nav-link {% if contest_status == 'upcoming' or not can_access %}disabled{% endif %}" id="urinishlar-tab" {% if can_access and contest_status != 'upcoming' %}data-bs-toggle="tab" data-bs-target="#urinishlar"{% endif %} type="button" role="tab"><i class="fa-solid fa-terminal me-2"></i> Urinishlar</button>
         
         <button class="nav-link" id="qatnashuvchilar-tab" data-bs-toggle="tab" data-bs-target="#qatnashuvchilar" type="button" role="tab"><i class="fa-solid fa-users me-2"></i> Qatnashuvchilar</button>
     </div>
@@ -151,19 +149,42 @@
                 <div class="col-lg-8">
                     <p class="text-white-50 mb-4" style="font-size: 1.1rem; line-height: 1.6;">{{ contest.description|linebreaks }}</p>
                     <table class="w-100 info-table-clean table">
-                        <tr><th>Holati</th><td>{% if contest.is_active %}<span class="text-success fw-bold">Davom etmoqda</span>{% elif contest.is_finished %}<span class="text-danger fw-bold">Yakunlangan</span>{% else %}<span class="text-warning fw-bold">Kutilmoqda</span>{% endif %}</td></tr>
+                        <tr><th>Holati</th><td>{% if contest_status == 'active' %}<span class="text-success fw-bold">Davom etmoqda</span>{% elif contest_status == 'ended' %}<span class="text-danger fw-bold">Yakunlangan</span>{% else %}<span class="text-warning fw-bold">Kutilmoqda</span>{% endif %}</td></tr>
                         <tr><th>Boshlanish vaqti</th><td>{{ contest.start_time|date:"d.m.Y H:i" }}</td></tr>
                         <tr><th>Tugash vaqti</th><td>{{ contest.end_time|date:"d.m.Y H:i" }}</td></tr>
                         <tr><th>Olimpiada turi</th><td>Individual, ACM/ICPC</td></tr>
                     </table>
                     <div class="mt-4">
-                        {% if not user.is_authenticated %}<a href="{% url 'login' %}" class="btn btn-register">Tizimga kirish</a>
-                        {% elif contest.is_finished %}<div class="status-box upsolve-box"><i class="fa-solid fa-unlock-keyhole me-2"></i> Upsolve rejimi faol (Musobaqa yakunlangan)</div>
+                        {% if not user.is_authenticated %}<a href="{% url 'login_view' %}" class="btn btn-register">Tizimga kirish</a>
+                        {% elif contest_status == 'upcoming' %}<div class="status-box upsolve-box"><i class="fa-solid fa-clock me-2"></i> Musobaqa hali boshlanmagan. Boshlanish vaqtini kutib oling.</div>
+                        {% elif contest_status == 'ended' %}<div class="status-box upsolve-box"><i class="fa-solid fa-unlock-keyhole me-2"></i> Upsolve rejimi faol (Musobaqa yakunlangan)</div>
                         {% elif is_registered %}<div class="status-box registered-box"><i class="fa-solid fa-circle-check me-2"></i> Siz muvaffaqiyatli ro'yxatdan o'tgansiz</div>
                         {% else %}
                             <form action="{% url 'register_contest' contest.id %}" method="POST">{% csrf_token %}<button type="submit" class="btn btn-register">Qatnashish uchun ariza berish <i class="fa-solid fa-paper-plane ms-2"></i></button></form>
                         {% endif %}
                     </div>
+
+                    {% if user.is_authenticated and contest_status == 'upcoming' %}
+                    <div class="mt-5 rounded-3 border border-slate-700 bg-slate-950/50 p-4">
+                        {% if user_team %}
+                            <div class="mb-3 text-sm text-slate-300">Sizning jamoangiz: <span class="fw-bold text-cyan-300">{{ user_team.team_name }}</span></div>
+                        {% else %}
+                            <h4 class="fw-bold text-white mb-3">Jamoa tuzish</h4>
+                            <form method="post" action="{% url 'create_team' contest.id %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label text-cyan-300 text-uppercase small">Jamoa nomi</label>
+                                    <input type="text" name="team_name" class="form-control bg-slate-900 border border-slate-700 text-slate-100" placeholder="Masalan: CyberHackers" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-cyan-300 text-uppercase small">Ishtirokchilar</label>
+                                    <textarea name="members" rows="3" class="form-control bg-slate-900 border border-slate-700 text-slate-100" placeholder="username1, username2, user@gmail.com"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-register w-100">Jamoani yaratish</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -190,7 +211,7 @@
                 <table class="table table-cyber w-100 m-0 text-center">
                     <thead>
                         <tr>
-                            <th width="8%">O'rin</th><th class="text-start">Foydalanuvchi</th><th width="12%">Yechilgan</th><th width="12%">Jarima</th>
+                            <th width="8%">O'rin</th><th class="text-start">Jamoa</th><th class="text-start">Ishtirokchilar</th><th width="12%">Umumiy ball</th><th width="12%">Jarima</th>
                             {% for p in problems %}
                             <th>{% if forloop.counter == 1 %}A{% elif forloop.counter == 2 %}B{% elif forloop.counter == 3 %}C{% elif forloop.counter == 4 %}D{% elif forloop.counter == 5 %}E{% else %}{{ forloop.counter }}{% endif %}</th>
                             {% endfor %}
@@ -200,7 +221,8 @@
                         {% for c in contestants %}
                         <tr>
                             <td class="fw-bold">#{{ c.rank }}</td>
-                            <td class="text-start fw-bold text-white"><i class="fa-solid fa-user-ninja me-2 text-secondary"></i>{{ c.user.username }}</td>
+                            <td class="text-start fw-bold text-white"><i class="fa-solid fa-users me-2 text-secondary"></i>{{ c.team.team_name }}</td>
+                            <td class="text-start text-slate-300">{% for member in c.members %}{{ member.username }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
                             <td><span class="badge bg-info text-dark px-3 py-1 rounded-pill fw-bold">{{ c.total_solved }}</span></td>
                             <td class="text-white-50">{{ c.total_penalty }}</td>
                             {% for p_res in c.problem_list %}

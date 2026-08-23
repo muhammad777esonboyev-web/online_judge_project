@@ -1,0 +1,34 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:problems_problem_change' problem.pk %}">{{ problem.title }}</a>
+    &rsaquo; Upload ZIP tests
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Upload ZIP archive for {{ problem.title }}</h1>
+    <p>Allowed file types: .in, .out, .ans. Script or executable files are ignored automatically.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <fieldset class="module aligned">
+            <div class="form-row">
+                <div>
+                    <label for="zip_file">ZIP archive</label>
+                    <input type="file" name="zip_file" id="zip_file" accept=".zip,application/zip" required>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="submit-row">
+            <input type="submit" value="Upload and import" class="default">
+            <a href="{% url 'admin:problems_problem_change' problem.pk %}" class="button cancel-link">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

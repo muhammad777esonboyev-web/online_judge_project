@@ -175,7 +175,7 @@
                             </td>
                             
                             <td>
-                                <a href="#" class="user-title-link d-block">{{ u.username }}</a>
+                                <a href="{% url 'leaderboard' %}" class="user-title-link d-block">{{ u.username }}</a>
                                 <span class="user-subtext">
                                     {% if u.first_name %}{{ u.first_name }} {{ u.last_name }}{% else %}CyberLab{% endif %}
                                 </span>
@@ -211,7 +211,7 @@
             </h5>
             <div class="d-flex flex-wrap">
                 {% for au in active_users %}
-                    <a href="#" class="cyber-badge">
+                    <a href="{% url 'leaderboard' %}" class="cyber-badge">
                         <i class="fa-solid fa-user-ninja me-1 small opacity-50"></i>{{ au.username }}
                     </a>
                 {% empty %}

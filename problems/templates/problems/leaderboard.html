@@ -1,40 +1,593 @@
 {% extends 'base.html' %}
 
+{% block title %}CyberLab | Tizimdagi reyting{% endblock %}
+
+{% block extra_style %}
+<style>
+    html, body {
+        background: #020817 !important;
+        color: #e2e8f0 !important;
+    }
+
+    #themeToggle {
+        display: none !important;
+    }
+
+    .leaderboard-shell {
+        padding-top: 8px;
+    }
+
+    .leaderboard-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 28px 30px;
+        margin-bottom: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(10, 16, 25, 0.96), rgba(15, 23, 42, 0.8));
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.45);
+    }
+
+    .eyebrow {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #67e8f9;
+    }
+
+    .leaderboard-title {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.04em;
+    }
+
+    .leaderboard-subtitle {
+        margin: 8px 0 0;
+        color: #94a3b8;
+        font-size: 0.92rem;
+    }
+
+    .stat-cluster {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .metric-pill {
+        min-width: 140px;
+        padding: 14px 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+        background: rgba(15, 118, 110, 0.08);
+        text-align: center;
+    }
+
+    .metric-pill small {
+        display: block;
+        color: #7dd3fc;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 10px;
+        margin-bottom: 6px;
+    }
+
+    .metric-pill strong {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #f8fafc;
+    }
+
+    .glass-panel {
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 24px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 24px 60px rgba(2, 6, 23, 0.5);
+    }
+
+    .leaderboard-panel {
+        padding: 22px 20px 10px;
+    }
+
+    .leaderboard-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 8px 8px 18px;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #f8fafc;
+    }
+
+    .panel-title i {
+        color: #67e8f9;
+    }
+
+    .search-form {
+        width: min(100%, 420px);
+    }
+
+    .search-shell {
+        display: flex;
+        align-items: center;
+        height: 52px;
+        border: 1px solid rgba(103, 232, 249, 0.2);
+        border-radius: 16px;
+        background: rgba(2, 6, 23, 0.5);
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.04);
+    }
+
+    .search-shell .search-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 100%;
+        color: #67e8f9;
+        background: rgba(103, 232, 249, 0.08);
+        font-size: 0.95rem;
+    }
+
+    .search-shell input {
+        flex: 1;
+        height: 100%;
+        border: none;
+        background: transparent;
+        color: #f8fafc;
+        font-size: 0.96rem;
+        padding: 0 16px 0 0;
+        outline: none;
+    }
+
+    .search-shell input::placeholder {
+        color: #94a3b8;
+    }
+
+    .search-button {
+        height: 100%;
+        border: none;
+        padding: 0 22px;
+        background: linear-gradient(135deg, #0ea5e9, #2563eb);
+        color: #f8fafc;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .leaderboard-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        padding: 0 8px 12px;
+    }
+
+    .leaderboard-table thead th {
+        padding: 0 16px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #7dd3fc;
+        text-transform: uppercase;
+        text-align: left;
+    }
+
+    .leaderboard-table thead th.center,
+    .leaderboard-table tbody td.center {
+        text-align: center;
+    }
+
+    .leaderboard-table tbody tr {
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .leaderboard-table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 40px rgba(14, 165, 233, 0.12);
+        border-color: rgba(103, 232, 249, 0.25);
+    }
+
+    .leaderboard-table tbody td {
+        padding: 18px 16px;
+        vertical-align: middle;
+        border-top: 1px solid rgba(148, 163, 184, 0.08);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        color: #e2e8f0;
+    }
+
+    .leaderboard-table tbody td:first-child {
+        border-left: 1px solid rgba(148, 163, 184, 0.08);
+        border-radius: 18px 0 0 18px;
+    }
+
+    .leaderboard-table tbody td:last-child {
+        border-right: 1px solid rgba(148, 163, 184, 0.08);
+        border-radius: 0 18px 18px 0;
+    }
+
+    .rank-cell {
+        width: 90px;
+    }
+
+    .medal {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        font-size: 1.65rem;
+        background: rgba(15, 118, 110, 0.12);
+        box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08);
+    }
+
+    .rank-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(30, 41, 59, 0.7);
+        color: #cbd5e1;
+        font-weight: 700;
+    }
+
+    .player-cell {
+        min-width: 280px;
+    }
+
+    .player-block {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .avatar-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+        color: #f8fafc;
+        font-weight: 800;
+        box-shadow: 0 14px 28px rgba(14, 165, 233, 0.3);
+    }
+
+    .avatar-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 1.1rem;
+    }
+
+    .player-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .player-link {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .player-link:hover .player-name {
+        color: #7dd3fc;
+    }
+
+    .player-name {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #f8fafc;
+    }
+
+    .player-subtitle {
+        color: #94a3b8;
+        font-size: 0.8rem;
+    }
+
+    .solved-pill,
+    .rating-pill,
+    .activity-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-weight: 700;
+        line-height: 1;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .solved-pill {
+        background: rgba(250, 204, 21, 0.08);
+        color: #facc15;
+    }
+
+    .rating-pill {
+        background: rgba(34, 197, 94, 0.08);
+        color: #86efac;
+        min-width: 96px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .activity-pill {
+        background: rgba(96, 165, 250, 0.08);
+        color: #bae6fd;
+        min-width: 140px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+    }
+
+    .sidebar-panel {
+        padding: 22px 18px;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        color: #f8fafc;
+        font-weight: 800;
+    }
+
+    .sidebar-header i {
+        color: #facc15;
+    }
+
+    .active-user-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .active-user-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 10px;
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        border-radius: 16px;
+        background: rgba(2, 6, 23, 0.28);
+    }
+
+    .mini-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(124, 58, 237, 0.9));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #f8fafc;
+    }
+
+    .mini-meta {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .mini-meta strong {
+        color: #f8fafc;
+        font-size: 0.9rem;
+    }
+
+    .mini-meta span {
+        color: #94a3b8;
+        font-size: 0.72rem;
+    }
+
+    .active-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+    }
+
+    .empty-row {
+        text-align: center;
+        color: #94a3b8;
+        padding: 36px 16px;
+    }
+
+    @media (max-width: 991.98px) {
+        .leaderboard-hero {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .stat-cluster {
+            justify-content: flex-start;
+        }
+
+        .leaderboard-toolbar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .search-form {
+            width: 100%;
+        }
+
+        .leaderboard-table {
+            min-width: 760px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="content-card p-5">
-    <div class="text-center mb-5">
-        <h1 class="fw-bold text-white"><i class="fa-solid fa-trophy text-warning me-3"></i>REYTING JADVALI</h1>
-        <p class="text-info small letter-spacing-2">CYBERLAB'NING ENG KUCHLI DASTURCHILARI</p>
+<div class="leaderboard-shell">
+    <div class="leaderboard-hero glass-panel">
+        <div>
+            <p class="eyebrow">CYBERLAB</p>
+            <h1 class="leaderboard-title">Tizimdagi reyting</h1>
+            <p class="leaderboard-subtitle">RoboRating va masala yechish natijalari bo'yicha eng faol dasturchilar</p>
+        </div>
+
+        <div class="stat-cluster">
+            <div class="metric-pill">
+                <small>Faol foydalanuvchilar</small>
+                <strong>{{ active_users|length }}</strong>
+            </div>
+            <div class="metric-pill">
+                <small>Yechilgan masalalar</small>
+                <strong>{{ users|length }}</strong>
+            </div>
+        </div>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-dark table-hover align-middle border-secondary">
-            <thead>
-                <tr class="text-info border-bottom border-info">
-                    <th class="py-3">O'RIN</th>
-                    <th class="py-3">FOYDALANUVCHI</th>
-                    <th class="py-3 text-center">YECHILGAN MASALALAR</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for u in users %}
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-                    <td class="py-4 fw-bold">
-                        {% if forloop.counter == 1 %} <span class="h3">🥇</span>
-                        {% elif forloop.counter == 2 %} <span class="h3">🥈</span>
-                        {% elif forloop.counter == 3 %} <span class="h3">🥉</span>
-                        {% else %} #{{ forloop.counter }} {% endif %}
-                    </td>
-                    <td class="py-4 h5 fw-bold text-white">{{ u.username }}</td>
-                    <td class="py-4 text-center">
-                        <span class="badge bg-info text-dark px-4 py-2 rounded-pill h5 m-0">{{ u.solved_count }}</span>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="3" class="text-center text-muted py-5">Hozircha reyting ma'lumotlari yo'q.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="row g-4">
+        <div class="col-xl-9">
+            <div class="glass-panel leaderboard-panel">
+                <div class="leaderboard-toolbar">
+                    <h2 class="panel-title"><i class="fa-solid fa-chart-line"></i> Reyting jadvali</h2>
+
+                    <form method="get" class="search-form" action="">
+                        <div class="search-shell">
+                            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Ism familiya" aria-label="Qidirish">
+                            <button class="search-button" type="submit">Qidirish</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 90px;">O'rin</th>
+                                <th>Foydalanuvchi</th>
+                                <th class="center" style="width: 170px;">Yechilgan</th>
+                                <th class="center" style="width: 180px;">RoboRating</th>
+                                <th class="center" style="width: 170px;">Faolligi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td class="rank-cell">
+                                    {% if user.rank == 1 %}
+                                        <span class="medal">🥇</span>
+                                    {% elif user.rank == 2 %}
+                                        <span class="medal">🥈</span>
+                                    {% elif user.rank == 3 %}
+                                        <span class="medal">🥉</span>
+                                    {% else %}
+                                        <span class="rank-number">#{{ user.rank }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="player-cell">
+                                    <a href="{% url 'user_profile' user.id %}" class="player-link">
+                                        <div class="player-block">
+                                            <div class="avatar-wrap">
+                                                {% if user.profile and user.profile.image %}
+                                                    <img src="{{ user.profile.image.url }}" alt="{{ user.display_name }}">
+                                                {% else %}
+                                                    <span class="avatar-fallback">{{ user.username|slice:':1'|upper }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="player-meta">
+                                                <span class="player-name">{{ user.display_name }}</span>
+                                                <span class="player-subtitle">{{ user.school_label }}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </td>
+                                <td class="center">
+                                    <span class="solved-pill"><i class="fa-solid fa-trophy"></i> {{ user.solved_count }}</span>
+                                </td>
+                                <td class="center">
+                                    <span class="rating-pill">{{ user.robo_rating }}</span>
+                                </td>
+                                <td class="center">
+                                    <span class="activity-pill"><span class="status-dot"></span>{{ user.activity_label }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-row">Hech qanday natija topilmadi.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-xl-3">
+            <div class="glass-panel sidebar-panel">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Faol foydalanuvchilar</span>
+                </div>
+
+                <div class="active-user-list">
+                    {% for active_user in active_users %}
+                    <a href="{% url 'user_profile' active_user.id %}" class="player-link">
+                        <div class="active-user-item">
+                            <div class="mini-avatar">{{ active_user.username|slice:':1'|upper }}</div>
+                            <div class="mini-meta">
+                                <strong>{{ active_user.display_name }}</strong>
+                                <span>{{ active_user.activity_label }}</span>
+                            </div>
+                            <span class="active-dot" aria-label="online"></span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="empty-row">Hozircha faol foydalanuvchilar yo'q.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
     </div>
 </div>
 {% endblock %}

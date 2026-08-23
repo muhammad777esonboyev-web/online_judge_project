@@ -56,12 +56,13 @@
         .form-label { color: var(--neon-cyan); font-size: 0.75rem; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px; display: block; }
         .input-group-custom { position: relative; margin-bottom: 18px; }
         input { 
-            width: 100%; background: rgba(255, 255, 255, 0.04) !important;
-            border: 1px solid rgba(0, 242, 255, 0.3) !important;
-            color: #fff !important; padding: 14px; border-radius: 12px;
+            width: 100%; background: rgba(15, 23, 42, 0.82) !important;
+            border: 1px solid rgba(0, 242, 255, 0.28) !important;
+            color: #e2e8f0 !important; padding: 14px; border-radius: 12px;
             transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        input:focus { border-color: var(--neon-cyan) !important; box-shadow: 0 0 20px rgba(0, 242, 255, 0.4) !important; background: rgba(0, 242, 255, 0.08) !important; outline: none; }
+        input::placeholder { color: rgba(148, 163, 184, 0.82); }
+        input:focus { border-color: var(--neon-cyan) !important; box-shadow: 0 0 20px rgba(0, 242, 255, 0.4) !important; background: rgba(15, 23, 42, 0.92) !important; outline: none; }
 
         .toggle-password { position: absolute; right: 15px; top: 42px; cursor: pointer; color: rgba(0, 242, 255, 0.5); transition: 0.3s; font-size: 1.2rem;}
         .toggle-password:hover { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
@@ -106,45 +107,25 @@
             </div>
         {% endif %}
 
-        <div class="tab-container">
-            <button class="tab-btn active" onclick="switchTab('email-tab', this)"><i class="fa-solid fa-envelope"></i> Email orqali</button>
-            <button class="tab-btn" onclick="switchTab('phone-tab', this)"><i class="fa-solid fa-phone"></i> Telefon orqali</button>
-        </div>
-
         <form method="post">
             {% csrf_token %}
-            <input type="hidden" name="reg_method" id="reg_method" value="email">
-
-            <div id="email-tab" class="tab-content active">
-                <div class="input-group-custom">
-                    <label class="form-label">USERNAME</label>
-                    <input type="text" name="username_email" placeholder="Taxallus tanlang">
-                </div>
-                <div class="input-group-custom">
-                    <label class="form-label">EMAIL MANZILI</label>
-                    <input type="email" name="email" placeholder="example@cyberlab.uz">
-                </div>
-                <div class="input-group-custom">
-                    <label class="form-label">PAROL</label>
-                    <input type="password" name="password1_email" id="pwd1_email" placeholder="••••••••">
-                    <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd1_email', this)"></i>
-                </div>
+            <div class="input-group-custom">
+                <label class="form-label">FOYDALANUVCHI NOMI</label>
+                <input type="text" name="username" placeholder="Taxallus tanlang" required>
             </div>
-
-            <div id="phone-tab" class="tab-content">
-                <div class="input-group-custom">
-                    <label class="form-label">USERNAME</label>
-                    <input type="text" name="username_phone" placeholder="Taxallus tanlang">
-                </div>
-                <div class="input-group-custom">
-                    <label class="form-label">TELEFON RAQAMI</label>
-                    <input type="text" name="phone_number" placeholder="+998901234567">
-                </div>
-                <div class="input-group-custom">
-                    <label class="form-label">PAROL</label>
-                    <input type="password" name="password1_phone" id="pwd1_phone" placeholder="••••••••">
-                    <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd1_phone', this)"></i>
-                </div>
+            <div class="input-group-custom">
+                <label class="form-label">GMAIL MANZILI</label>
+                <input type="email" name="email" placeholder="example@gmail.com" required>
+            </div>
+            <div class="input-group-custom">
+                <label class="form-label">PAROL</label>
+                <input type="password" name="password1" id="pwd1_email" placeholder="Kamida 8 ta belgi" required>
+                <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd1_email', this)"></i>
+            </div>
+            <div class="input-group-custom">
+                <label class="form-label">PAROLNI TASDIQLASH</label>
+                <input type="password" name="password2" id="pwd2_email" placeholder="Parolni qayta kiriting" required>
+                <i class="fa-solid fa-eye toggle-password" onclick="togglePwd('pwd2_email', this)"></i>
             </div>
 
             <button type="submit" class="btn-cyber">KIBER-HISOB YARATISH</button>

@@ -67,15 +67,16 @@
         
         .input-group-custom { position: relative; margin-bottom: 20px; }
         input { 
-            width: 100%; background: rgba(255, 255, 255, 0.04) !important;
-            border: 1px solid rgba(0, 242, 255, 0.3) !important;
-            color: #fff !important; padding: 16px; border-radius: 12px;
+            width: 100%; background: rgba(15, 23, 42, 0.82) !important;
+            border: 1px solid rgba(0, 242, 255, 0.28) !important;
+            color: #e2e8f0 !important; padding: 16px; border-radius: 12px;
             transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        input::placeholder { color: rgba(148, 163, 184, 0.8); }
         input:focus { 
             border-color: var(--neon-cyan) !important;
             box-shadow: 0 0 20px rgba(0, 242, 255, 0.4) !important;
-            background: rgba(0, 242, 255, 0.08) !important;
+            background: rgba(15, 23, 42, 0.92) !important;
             outline: none;
         }
 
@@ -141,12 +142,12 @@
         <form method="post">
             {% csrf_token %}
             <div class="input-group-custom">
-                <label class="form-label">FOYDALANUVCHI_IDENTIFIKATORI</label>
-                <input type="text" name="username" placeholder="Loginni kiriting" required autocomplete="off">
+                <label class="form-label">FOYDALANUVCHI NOMI YOKI EMAIL</label>
+                <input type="text" name="email" placeholder="username yoki example@gmail.com" required autocomplete="username">
             </div>
             
             <div class="input-group-custom" style="margin-bottom: 15px;">
-                <label class="form-label">XAVFSIZLIK_KALITI</label>
+                <label class="form-label">PAROL</label>
                 <input type="password" name="password" id="id_password" placeholder="Parolni kiriting" required style="padding-right: 45px;">
                 <i class="fa-solid fa-eye toggle-eye" id="togglePassword" title="Parolni ko'rsatish"></i>
             </div>

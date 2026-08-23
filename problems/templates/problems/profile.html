@@ -1,121 +1,421 @@
 {% extends 'base.html' %}
 
+{% block title %}CyberLab | Profil{% endblock %}
+
+{% block extra_style %}
+<style>
+    body {
+        background: #020817 !important;
+        color: #e2e8f0 !important;
+    }
+
+    .profile-page {
+        padding: 18px 0 10px;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .glass-card {
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 28px;
+        box-shadow: 0 18px 50px rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(12px);
+    }
+
+    .profile-sidebar {
+        padding: 26px 22px;
+    }
+
+    .profile-avatar-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        width: 220px;
+        height: 220px;
+        border-radius: 28px;
+        border: 1px solid rgba(103, 232, 249, 0.25);
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(124, 58, 237, 0.15));
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(14, 165, 233, 0.12);
+    }
+
+    .profile-avatar-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 4.5rem;
+        font-weight: 800;
+        color: #67e8f9;
+    }
+
+    .upload-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(14, 165, 233, 0.1);
+        border: 1px solid rgba(103, 232, 249, 0.25);
+        color: #bae6fd;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .upload-btn:hover {
+        background: rgba(14, 165, 233, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .profile-meta {
+        text-align: center;
+        margin-top: 18px;
+    }
+
+    .profile-name {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.04em;
+    }
+
+    .profile-username {
+        margin: 8px 0 0;
+        color: #7dd3fc;
+        font-weight: 700;
+    }
+
+    .profile-date {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        color: #94a3b8;
+        font-size: 0.82rem;
+    }
+
+    .profile-main {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .stat-card {
+        padding: 22px 20px;
+        border-radius: 24px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        background: rgba(15, 23, 42, 0.72);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(103, 232, 249, 0.25);
+    }
+
+    .stat-card small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+        margin-bottom: 10px;
+    }
+
+    .stat-card strong {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.05em;
+    }
+
+    .stat-card .icon {
+        margin-right: 8px;
+        color: #facc15;
+    }
+
+    .stat-card .icon.blue {
+        color: #67e8f9;
+    }
+
+    .stat-card .icon.green {
+        color: #4ade80;
+    }
+
+    .panel {
+        padding: 24px 22px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 18px;
+        color: #f8fafc;
+        font-weight: 800;
+    }
+
+    .panel-header i {
+        color: #67e8f9;
+        margin-right: 8px;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #22d3ee, #3b82f6);
+        box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+    }
+
+    .panel-caption {
+        margin-top: 12px;
+        text-align: right;
+        color: #94a3b8;
+        font-size: 0.8rem;
+    }
+
+    .lang-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .lang-item {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        gap: 18px;
+        align-items: center;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .lang-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .lang-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 90px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .lang-tag.cpp {
+        background: rgba(59, 130, 246, 0.15);
+        color: #bfdbfe;
+    }
+
+    .lang-tag.py {
+        background: rgba(250, 204, 21, 0.15);
+        color: #fef3c7;
+    }
+
+    .lang-tag.other {
+        background: rgba(148, 163, 184, 0.15);
+        color: #e2e8f0;
+    }
+
+    .lang-stats {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .mini-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 82px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .mini-badge.success {
+        background: rgba(34, 197, 94, 0.12);
+        color: #86efac;
+    }
+
+    .mini-badge.info {
+        background: rgba(14, 165, 233, 0.12);
+        color: #bae6fd;
+    }
+
+    .mini-badge.danger {
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        color: #f8fafc;
+        font-weight: 700;
+    }
+
+    @media (max-width: 991.98px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .lang-item {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-    <div class="row g-4">
-        
-        <div class="col-md-4">
-            <div class="content-card p-4 text-center border border-secondary shadow-lg h-100">
-                
-                <div class="mb-3 position-relative d-inline-block">
-                    {% if user_profile.image %}
-                        <img src="{{ user_profile.image.url }}" class="rounded border border-info p-1" 
-                             style="width: 100%; max-width: 280px; aspect-ratio: 1/1; object-fit: cover; box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);">
-                    {% else %}
-                        <div class="rounded border border-info d-flex align-items-center justify-content-center bg-dark mx-auto" 
-                             style="width: 220px; height: 220px; font-size: 5rem; color: #00d4ff; box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);">
-                            {{ user.username|slice:":1"|upper }}
+<div class="profile-page">
+    <div class="profile-grid">
+        <aside class="profile-sidebar glass-card">
+            <div class="profile-avatar-wrap">
+                {% if user_profile.image %}
+                    <img src="{{ user_profile.image.url }}" alt="{{ user.get_full_name|default:user.username }}">
+                {% else %}
+                    <div class="avatar-fallback">{{ user.username|slice:':1'|upper }}</div>
+                {% endif %}
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" action="{% url 'profile' %}">
+                {% csrf_token %}
+                <label for="imageUpload" class="upload-btn" style="cursor: pointer;">
+                    <i class="fa-solid fa-camera"></i>
+                    Rasm o'zgartirish
+                </label>
+                <input type="file" name="image" id="imageUpload" style="display: none;" onchange="this.form.submit()">
+            </form>
+
+            <div class="profile-meta">
+                <h1 class="profile-name">{{ user.get_full_name|default:user.username }}</h1>
+                <p class="profile-username">@{{ user.username }}</p>
+                <div class="profile-date">
+                    <i class="fa-regular fa-calendar me-2"></i>
+                    Ro'yxatdan o'tgan: {{ user.date_joined|date:"d.m.Y" }}
+                </div>
+            </div>
+        </aside>
+
+        <main class="profile-main">
+            <div class="stats-row">
+                <div class="stat-card glass-card">
+                    <small>Robo Rank</small>
+                    <strong><i class="fa-solid fa-medal icon"></i>{{ robo_rank }}</strong>
+                </div>
+
+                <div class="stat-card glass-card">
+                    <small>Robo Rating</small>
+                    <strong><i class="fa-solid fa-trophy icon blue"></i>{{ robo_rating }}</strong>
+                </div>
+
+                <div class="stat-card glass-card">
+                    <small>Yechilgan masalalar</small>
+                    <strong><i class="fa-solid fa-check icon green"></i>{{ solved_problems }}</strong>
+                </div>
+            </div>
+
+            <div class="panel glass-card">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-list-check"></i>Yechilgan masalalar</span>
+                    <strong>{{ solved_problems }} / {{ total_system_problems }}</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ solved_percentage }}%;"></div>
+                </div>
+                <div class="panel-caption">Tizimdagi masalalarning {{ solved_percentage }}% qismi yechildi.</div>
+            </div>
+
+            <div class="panel glass-card">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-chart-simple"></i>Urinishlar</span>
+                    <strong>{{ total_all_attempts }}</strong>
+                </div>
+
+                <div class="lang-list">
+                    {% if lang_matrix %}
+                        {% for item in lang_matrix %}
+                        <div class="lang-item">
+                            <div>
+                                {% if item.name|lower == 'cpp' or item.name|lower == 'c++' %}
+                                    <span class="lang-tag cpp">C++</span>
+                                {% elif item.name|lower == 'python' or item.name|lower == 'python3' %}
+                                    <span class="lang-tag py">Python</span>
+                                {% else %}
+                                    <span class="lang-tag other">{{ item.name|upper|slice:':4' }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="lang-stats">
+                                <span class="mini-badge success"><i class="fa-solid fa-check me-1"></i>{{ item.accepted }}</span>
+                                <span class="mini-badge info"><i class="fa-solid fa-bolt me-1"></i>{{ item.total }}</span>
+                                <span class="mini-badge danger"><i class="fa-solid fa-xmark me-1"></i>{{ item.errors }}</span>
+                            </div>
                         </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-muted py-2">Hozircha hech qanday til orqali urinishlar mavjud emas.</div>
                     {% endif %}
                 </div>
 
-                <form method="POST" enctype="multipart/form-data" action="{% url 'profile' %}" class="mt-2">
-                    {% csrf_token %}
-                    <label for="imageUpload" class="btn btn-outline-info btn-sm rounded-pill px-3 fw-bold" style="cursor: pointer;">
-                        <i class="fa-solid fa-camera me-1"></i> RASM O'ZGARTIRISH
-                    </label>
-                    <input type="file" name="image" id="imageUpload" class="d-none" onchange="this.form.submit()">
-                </form>
-
-                <h3 class="fw-bold text-white mb-1 mt-4">{{ user.first_name|default:user.username|upper }}</h3>
-                <p class="text-info small fw-bold mb-4">@{{ user.username }}</p>
-                <div class="text-muted small border-top border-secondary pt-3">
-                    Biz bilan {{ user.date_joined|date:"d.m.Y" }} dan beri
+                <div class="total-row">
+                    <span>Jami</span>
+                    <div class="lang-stats">
+                        <span class="mini-badge success"><i class="fa-solid fa-check me-1"></i>{{ total_accepted }}</span>
+                        <span class="mini-badge info"><i class="fa-solid fa-bolt me-1"></i>{{ total_all_attempts }}</span>
+                        <span class="mini-badge danger"><i class="fa-solid fa-xmark me-1"></i>{{ total_errors }}</span>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <div class="col-md-8">
-            <div class="d-flex flex-column gap-4">
-                
-                <div class="content-card p-4 border border-secondary">
-                    <div class="row text-center">
-                        <div class="col-6 border-end border-secondary">
-                            <h2 class="text-warning fw-bold mb-0" style="font-family: 'Consolas', monospace;">
-                                <i class="fa-solid fa-medal me-2"></i>{{ robo_rank }}
-                            </h2>
-                            <span class="text-white-50 small fw-bold d-block mt-2">Robo Rank</span>
-                        </div>
-                        <div class="col-6">
-                            <h2 class="text-info fw-bold mb-0" style="font-family: 'Consolas', monospace;">
-                                <i class="fa-solid fa-trophy me-2"></i>~{{ robo_rating }}
-                            </h2>
-                            <span class="text-white-50 small fw-bold d-block mt-2">Robo Rating</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="content-card p-4 border border-secondary">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-white fw-bold"><i class="fa-solid fa-list-check text-info me-2"></i> Yechgan masalalari</span>
-                        <span class="text-info fw-bold" style="font-family: 'Consolas', monospace;">{{ solved_problems }} / {{ total_system_problems }}</span>
-                    </div>
-                    <div class="progress bg-dark border border-secondary" style="height: 12px; border-radius: 6px;">
-                        <div class="progress-bar bg-info progress-bar-striped progress-bar-animated" 
-                             role="progressbar" 
-                             style="width: {{ solved_percentage }}%;" 
-                             aria-valuenow="{{ solved_percentage }}" aria-valuemin="0" aria-valuemax="100">
-                        </div>
-                    </div>
-                    <small class="text-muted d-block mt-2 text-end">Tizimdagi masalalarning {{ solved_percentage }}% qismi yechildi</small>
-                </div>
-
-                <div class="content-card p-4 border border-secondary">
-                    <h5 class="text-white fw-bold mb-4"><i class="fa-solid fa-chart-simple text-info me-2"></i> Urinishlar</h5>
-                    
-                    <div class="d-flex flex-column gap-3">
-                        {% if lang_matrix %}
-                            {% for item in lang_matrix %}
-                            <div class="row align-items-center border-bottom border-secondary pb-3">
-                                <div class="col-4 d-flex align-items-center gap-2">
-                                    {% if item.name|lower == 'cpp' or item.name|lower == 'c++' %}
-                                        <span class="badge bg-primary text-white font-monospace p-2">C++</span>
-                                    {% elif item.name|lower == 'python' or item.name|lower == 'python3' %}
-                                        <span class="badge bg-warning text-dark font-monospace p-2">Py3</span>
-                                    {% else %}
-                                        <span class="badge bg-secondary text-white font-monospace p-2">Dev</span>
-                                    {% endif %}
-                                    <span class="text-info fw-bold font-monospace">{{ item.name|lower }}</span>
-                                </div>
-                                <div class="col-8">
-                                    <div class="d-flex gap-1 justify-content-end">
-                                        <span class="badge bg-success px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-check me-1"></i>{{ item.accepted }}</span>
-                                        <span class="badge bg-info px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-bolt me-1"></i>{{ item.total }}</span>
-                                        <span class="badge bg-danger px-3 py-2 fw-bold text-white" style="min-width: 70px;"><i class="fa-solid fa-xmark me-1"></i>{{ item.errors }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                            
-                            <div class="row align-items-center pt-2">
-                                <div class="col-4 text-white fw-bold ps-4">Jami</div>
-                                <div class="col-8">
-                                    <div class="d-flex gap-1 justify-content-end">
-                                        <span class="badge bg-success px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-check me-1"></i>{{ total_accepted }}</span>
-                                        <span class="badge bg-info px-3 py-2 fw-bold text-dark" style="min-width: 70px;"><i class="fa-solid fa-bolt me-1"></i>{{ total_all_attempts }}</span>
-                                        <span class="badge bg-danger px-3 py-2 fw-bold text-white" style="min-width: 70px;"><i class="fa-solid fa-xmark me-1"></i>{{ total_errors }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        {% else %}
-                            <div class="text-center text-muted py-2">Hozircha hech qanday til orqali urinishlar mavjud emas.</div>
-                        {% endif %}
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
+        </main>
     </div>
 </div>
 {% endblock %}

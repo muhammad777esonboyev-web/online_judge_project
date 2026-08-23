@@ -141,7 +141,7 @@
 
 <div class="row g-4 mb-5">
     <div class="col-md-6 col-xl-3">
-        <a href="#" class="cyber-service-card">
+        <a href="{% url 'how_to_use' %}" class="cyber-service-card">
             <div class="cyber-icon-box"><i class="fa-solid fa-circle-info"></i></div>
             <h4 class="fw-bold mb-2">Tizimda ishlash</h4>
             <p class="text-white-50 small m-0">CyberLab terminali, Monako muharriri va avtomatlashtirilgan hakamlik tizimidan to'g'ri foydalanish qoidalari.</p>
@@ -180,9 +180,9 @@
         <div class="card banner-card h-100 p-4 d-flex flex-column justify-content-between">
             <div>
                 <div class="mb-3">
-                    {% if contest.is_active %}
+                    {% if contest.computed_status == 'active' %}
                         <span class="banner-status bg-success text-white">O'tkazilmoqda</span>
-                    {% elif contest.is_finished %}
+                    {% elif contest.computed_status == 'ended' %}
                         <span class="banner-status bg-secondary text-white">Tugagan</span>
                     {% else %}
                         <span class="banner-status bg-warning text-dark">Kutilmoqda</span>

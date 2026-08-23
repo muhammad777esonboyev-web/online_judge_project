@@ -1,0 +1,87 @@
+:root {
+    --cyberlab-primary: #2563eb;
+    --cyberlab-primary-strong: #1d4ed8;
+    --cyberlab-secondary: #8b5cf6;
+    --cyberlab-neutral-50: #f8fafc;
+    --cyberlab-neutral-100: #f1f5f9;
+    --cyberlab-neutral-200: #e2e8f0;
+    --cyberlab-neutral-500: #64748b;
+    --cyberlab-neutral-700: #334155;
+    --cyberlab-neutral-900: #0f172a;
+    --cyberlab-surface: rgba(255, 255, 255, 0.7);
+    --cyberlab-border: rgba(148, 163, 184, 0.32);
+    --cyberlab-text: #0f172a;
+}
+
+html.dark {
+    --cyberlab-primary: #60a5fa;
+    --cyberlab-primary-strong: #3b82f6;
+    --cyberlab-secondary: #a78bfa;
+    --cyberlab-neutral-50: #020817;
+    --cyberlab-neutral-100: #0f172a;
+    --cyberlab-neutral-200: #1e293b;
+    --cyberlab-neutral-500: #94a3b8;
+    --cyberlab-neutral-700: #cbd5e1;
+    --cyberlab-neutral-900: #f8fafc;
+    --cyberlab-surface: rgba(15, 23, 42, 0.7);
+    --cyberlab-border: rgba(100, 116, 139, 0.45);
+    --cyberlab-text: #e2e8f0;
+}
+
+body {
+    font-family: Inter, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.12), transparent 30%),
+        var(--cyberlab-neutral-50);
+}
+
+html.dark body {
+    background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.08), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(167, 139, 250, 0.08), transparent 30%),
+        #020817;
+}
+
+.site-shell {
+    background: transparent;
+}
+
+.brand-mark {
+    background: linear-gradient(135deg, #2563eb, #8b5cf6);
+}
+
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0.2rem;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #2563eb, #8b5cf6);
+    transition: all 0.2s ease;
+    transform: translateX(-50%);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+    width: calc(100% - 1rem);
+}
+
+.theme-toggle,
+#mobileMenuButton,
+#userMenuButton {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+@media (max-width: 640px) {
+    .brand-mark {
+        width: 2.4rem;
+        height: 2.4rem;
+    }
+}

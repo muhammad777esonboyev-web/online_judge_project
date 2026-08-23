@@ -1,159 +1,202 @@
 {% extends 'base.html' %}
 
+{% block title %}CyberLab | {{ problem.title }}{% endblock %}
+
 {% block content %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
 
-<style>
-    :root { 
-        --cyber-blue: #00d4ff; 
-        --card-glass: rgba(15, 23, 42, 0.85); 
-        --neon-purple: #7000ff;
-    }
+<div class="space-y-6 pb-8">
+    <div class="flex items-center justify-between gap-3">
+        <a href="{% url 'problem_list' %}" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-primary-500 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-400 dark:hover:text-primary-300">
+            <i class="fa-solid fa-arrow-left-long"></i>
+            Orqaga
+        </a>
+        {% if contest %}
+        <a href="{% url 'contest_detail' contest.id %}" class="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200">
+            <i class="fa-solid fa-trophy"></i>
+            Musobaqa sahifasi
+        </a>
+        {% endif %}
+    </div>
 
-    .info-card { 
-        border: 1px solid rgba(0, 212, 255, 0.2); 
-        border-radius: 24px; 
-        background: var(--card-glass); 
-        backdrop-filter: blur(20px);
-        padding: 30px; 
-        box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-        color: white;
-    }
+    <div class="grid gap-6 xl:grid-cols-[1.1fr_1.4fr]">
+        <section class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-center gap-3">
+                <span class="rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary-700 dark:bg-primary-500/10 dark:text-primary-300">Masala</span>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ problem.time_limit }} ms</span>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ problem.memory_limit }} MB</span>
+            </div>
 
-    .problem-section-title { 
-        font-size: 0.9rem; 
-        font-weight: 800; 
-        color: var(--cyber-blue); 
-        margin-bottom: 15px; 
-        display: flex; 
-        align-items: center; 
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-    }
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">{{ problem.title }}</h1>
 
-    #editor-wrapper {
-        border: 1px solid rgba(0, 212, 255, 0.3); 
-        border-radius: 15px; 
-        padding: 5px; 
-        background-color: #1e1e1e;
-    }
-
-    #editor-container { height: 450px; width: 100%; }
-
-    .sample-box {
-        background: rgba(0, 0, 0, 0.3);
-        border-radius: 12px;
-        padding: 15px;
-        border-left: 4px solid var(--cyber-blue);
-    }
-
-    .copy-btn {
-        background: rgba(0, 212, 255, 0.1);
-        border: 1px solid rgba(0, 212, 255, 0.3);
-        color: var(--cyber-blue);
-        border-radius: 6px;
-        padding: 2px 8px;
-        font-size: 0.7rem;
-        cursor: pointer;
-    }
-
-    .btn-submit { 
-        background: linear-gradient(135deg, var(--neon-purple), var(--cyber-blue)); 
-        color: white; 
-        border: none; 
-        border-radius: 15px; 
-        padding: 18px; 
-        font-weight: 800; 
-        width: 100%; 
-        text-transform: uppercase;
-        transition: 0.3s;
-    }
-    .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(0, 212, 255, 0.5); }
-</style>
-
-<div class="container py-4">
-    <a href="/problems/" class="btn btn-outline-info rounded-pill mb-3">
-        <i class="fa-solid fa-arrow-left-long me-2"></i> ORQAGA
-    </a>
-
-    <div class="row g-4">
-        <div class="col-lg-5">
-            <div class="info-card">
-                <h2 class="fw-bold mb-4">{{ problem.title }}</h2>
-                <div class="problem-section-title"><i class="fa-solid fa-terminal me-2"></i> Masala bayoni</div>
-                <div class="text-white-50 mb-4">{{ problem.description|linebreaks }}</div>
-                
-                <div class="problem-section-title"><i class="fa-solid fa-microchip me-2"></i> Cheklovlar</div>
-                <div class="mb-4">
-                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill me-2">{{ problem.time_limit }} ms</span>
-                    <span class="badge bg-info text-dark p-2 px-3 rounded-pill">{{ problem.memory_limit }} MB</span>
-                </div>
-                
-                <div class="problem-section-title"><i class="fa-solid fa-vial-circle-check me-2"></i> Test namunasi</div>
-                <div class="sample-box">
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-info fw-bold small">KIRISH:</span>
-                            <button type="button" class="copy-btn" onclick="nusxaOl('input-data', this)">Nusxa olish</button>
-                        </div>
-                        <pre id="input-data" class="m-0 text-white-50">{{ problem.test_cases.first.input_data }}</pre>
-                    </div>
-                    <div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-info fw-bold small">CHIQISH:</span>
-                            <button type="button" class="copy-btn" onclick="nusxaOl('output-data', this)">Nusxa olish</button>
-                        </div>
-                        <pre id="output-data" class="m-0 text-white-50">{{ problem.test_cases.first.expected_output }}</pre>
-                    </div>
+            <div class="mt-5 space-y-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                <div>
+                    <h2 class="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">Masala sharti</h2>
+                    <div class="prose prose-invert max-w-none text-slate-700 dark:text-slate-200">{{ problem.description|linebreaks }}</div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-lg-7">
-            <div class="info-card">
-                <form id="submissionForm" method="post">
-                    {% csrf_token %}
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="problem-section-title m-0"><i class="fa-solid fa-code me-2"></i> CYBER_EDITOR</span>
-                        <select class="btn btn-sm btn-outline-info rounded-pill" name="language" id="langSelector">
-                            <option value="python">PYTHON 3.12</option>
-                            <option value="cpp">C++ (G++ 17)</option>
-                        </select>
+            {% with sample=problem.test_cases.first %}
+            {% if sample %}
+            <div class="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950/70">
+                <div>
+                    <div class="mb-2 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">Kirish</span>
+                        <button type="button" class="copy-sample-btn rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-[#1a1a1a] transition hover:border-primary-400 hover:bg-primary-50 hover:text-[#111827] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-400 dark:hover:bg-slate-800" onclick="copySample('input-sample', this)">Nusxa olish</button>
                     </div>
-                    
-                    <div id="editor-wrapper">
-                        <div id="editor-container"></div>
+                    <pre id="input-sample" class="overflow-x-auto rounded-xl bg-slate-900 p-3 text-xs leading-6 text-slate-200">{{ sample.input_data }}</pre>
+                </div>
+                <div>
+                    <div class="mb-2 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">Chiqish</span>
+                        <button type="button" class="copy-sample-btn rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-[#1a1a1a] transition hover:border-primary-400 hover:bg-primary-50 hover:text-[#111827] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-400 dark:hover:bg-slate-800" onclick="copySample('output-sample', this)">Nusxa olish</button>
                     </div>
-                    <textarea id="hiddenCode" name="code" style="display:none;"></textarea>
-
-                    <button type="button" onclick="submitCode()" class="btn btn-submit mt-4">
-                        YECHIMNI TEKSHIRISH <i class="fa-solid fa-bolt-lightning ms-2"></i>
-                    </button>
-                </form>
+                    <pre id="output-sample" class="overflow-x-auto rounded-xl bg-slate-900 p-3 text-xs leading-6 text-slate-200">{{ sample.expected_output }}</pre>
+                </div>
             </div>
+            {% endif %}
+            {% endwith %}
+        </section>
+
+        <section class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:p-6">
+            <form id="submissionForm" method="post">
+                {% csrf_token %}
+                {% if contest %}
+                <input type="hidden" name="contest" value="{{ contest.id }}">
+                {% endif %}
+                <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+                        <i class="fa-solid fa-code text-primary-600 dark:text-primary-400"></i>
+                        <span class="text-sm font-semibold uppercase tracking-[0.2em]">Koding muhiti</span>
+                    </div>
+                    <select name="language" id="langSelector" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                        <option value="python">Python 3</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-700">
+                    <div id="editor-container" class="h-[420px] w-full"></div>
+                </div>
+                <textarea id="hiddenCode" name="code" class="hidden"></textarea>
+
+                <button type="button" onclick="submitCode()" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-primary-500/20 transition hover:opacity-95">
+                    Yechishni tekshirish
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </button>
+            </form>
+        </section>
+    </div>
+
+    {% if user.is_authenticated %}
+    <section class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:p-6">
+        <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">Mening javoblarim</h2>
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ user_submissions|length }} ta</span>
         </div>
+
+        {% if user_submissions %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+                <thead>
+                    <tr class="text-left text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                        <th class="py-3 pr-4">Holati</th>
+                        <th class="py-3 pr-4">Vaqt</th>
+                        <th class="py-3 pr-4">Xotira</th>
+                        <th class="py-3 pr-4">Sana</th>
+                        <th class="py-3 text-right">Harakat</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    {% for submission in user_submissions %}
+                    <tr class="text-sm text-slate-700 dark:text-slate-200">
+                        <td class="py-3 pr-4">
+                            {% if submission.status == 'accepted' %}
+                                <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Qabul qilindi</span>
+                            {% elif submission.status == 'wrong_answer' %}
+                                <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">Noto'g' javob</span>
+                            {% elif submission.status == 'time_limit' %}
+                                <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Vaqt cheklovi</span>
+                            {% elif submission.status == 'runtime_error' %}
+                                <span class="inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">Runtime xatosi</span>
+                            {% elif submission.status == 'compile_error' %}
+                                <span class="inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">Kompilyatsiya xatosi</span>
+                            {% else %}
+                                <span class="inline-flex rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Kutilmoqda</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 pr-4">{{ submission.execution_time|default:'-' }} ms</td>
+                        <td class="py-3 pr-4">{{ submission.memory_used|default:'-' }} KB</td>
+                        <td class="py-3 pr-4">{{ submission.created_at|date:'d.m.Y H:i' }}</td>
+                        <td class="py-3 text-right">
+                            <button type="button" class="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200" data-code="{{ submission.code|escapejs }}" onclick="openCodeModal(this)">
+                                Kodni ko'rish
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400">
+            Bu masalaga hali birorta javob yubormagansiz.
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+
+<div id="codeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4">
+    <div class="w-full max-w-4xl rounded-3xl border border-slate-700 bg-slate-900 p-4 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 class="text-lg font-bold text-white">Yuborilgan kod</h3>
+            <button type="button" onclick="closeCodeModal()" class="rounded-full bg-slate-800 px-3 py-1.5 text-sm text-slate-200">Yopish</button>
+        </div>
+        <pre id="codeModalContent" class="max-h-[70vh] overflow-auto rounded-2xl bg-slate-950 p-4 text-sm leading-6 text-slate-200"></pre>
     </div>
 </div>
 
 <script>
-    function nusxaOl(id, tugma) {
-        const matn = document.getElementById(id).innerText;
-        navigator.clipboard.writeText(matn).then(() => {
-            const eskiMatn = tugma.innerText;
-            tugma.innerText = 'Saqlandi!';
-            setTimeout(() => { tugma.innerText = eskiMatn; }, 2000);
+    function copySample(elementId, button = null) {
+        const content = document.getElementById(elementId)?.innerText || '';
+        const targetButton = button;
+        navigator.clipboard.writeText(content).then(() => {
+            if (targetButton) {
+                const originalText = targetButton.innerText;
+                targetButton.innerText = 'Nusxalandi';
+                setTimeout(() => { targetButton.innerText = originalText; }, 1200);
+            }
         });
+    }
+
+    function openCodeModal(button) {
+        const code = button.getAttribute('data-code') || '';
+        const modal = document.getElementById('codeModal');
+        const content = document.getElementById('codeModalContent');
+        content.textContent = code;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeCodeModal() {
+        const modal = document.getElementById('codeModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
     }
 
     var editor;
     require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
-    
     require(['vs/editor/editor.main'], function() {
         editor = monaco.editor.create(document.getElementById('editor-container'), {
-            value: '# Kodni shu yerga yozing...',
+            value: '# Yechimni bu yerga yozing...\n',
             language: 'python',
             theme: 'vs-dark',
-            automaticLayout: true
+            automaticLayout: true,
+            minimap: { enabled: false },
+            fontSize: 14,
+            roundedSelection: true,
+            scrollBeyondLastLine: false
         });
     });
 
@@ -164,8 +207,10 @@
         }
     }
 
-    document.getElementById('langSelector').onchange = function() {
-        monaco.editor.setModelLanguage(editor.getModel(), this.value);
-    };
+    document.getElementById('langSelector').addEventListener('change', function () {
+        if (editor && monaco) {
+            monaco.editor.setModelLanguage(editor.getModel(), this.value === 'python' ? 'python' : 'cpp');
+        }
+    });
 </script>
 {% endblock %}

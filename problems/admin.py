@@ -1,5 +1,10 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import path
+
 from .models import Problem, TestCase, Submission, Profile, Contest, CyberCourse
+from .utils import handle_uploaded_test_zip
 
 # 1. TESTLARNI MASALA ICHIDA KO'RSATISH UCHUN KLASS
 class TestCaseInline(admin.TabularInline):
@@ -12,6 +17,44 @@ class ProblemAdmin(admin.ModelAdmin):
     list_display = ('title', 'time_limit', 'memory_limit') # Ro'yxatda nimalar ko'rinsin
     inlines = [TestCaseInline] # Masala ichida testlarni ko'rsatish
     search_fields = ('title',) # Qidiruv oynasi
+    change_form_template = 'admin/problems/problem/change_form.html'
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                '<int:object_id>/upload-test-zip/',
+                self.admin_site.admin_view(self.upload_zip_view),
+                name='problem_upload_test_zip',
+            ),
+        ]
+        return custom_urls + urls
+
+    def upload_zip_view(self, request, object_id):
+        problem = get_object_or_404(Problem, pk=object_id)
+
+        if request.method == 'POST':
+            uploaded_file = request.FILES.get('zip_file')
+            if not uploaded_file:
+                messages.error(request, 'ZIP fayl tanlanmadi.')
+                return redirect('admin:problem_upload_test_zip', object_id=problem.pk)
+
+            try:
+                created_count = handle_uploaded_test_zip(problem, uploaded_file)
+                messages.success(request, f'{created_count} ta test case muvaffaqiyatli import qilindi.')
+            except (ValidationError, ValueError) as exc:
+                messages.error(request, str(exc))
+            except Exception as exc:  # pragma: no cover - safety net for unforeseen upload failures
+                messages.error(request, f'ZIP faylini qayta ishlashda xatolik yuz berdi: {exc}')
+
+            return redirect('admin:problems_problem_change', object_id=problem.pk)
+
+        context = {
+            'opts': self.model._meta,
+            'problem': problem,
+            'title': f'{problem.title} uchun ZIP testlarni yuklash',
+        }
+        return render(request, 'admin/problems/problem/upload_zip.html', context)
 
 # 3. KOD URINISHLARINI ADMIN PANELDA BOSHQARISH
 @admin.register(Submission)

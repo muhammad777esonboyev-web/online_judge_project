@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | {{ display_name }}{% endblock %}
+
+{% block extra_style %}
+<style>
+    body {
+        background: #020817 !important;
+        color: #e2e8f0 !important;
+    }
+
+    .profile-shell {
+        padding: 24px 0 18px;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .glass-panel {
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 26px;
+        box-shadow: 0 18px 50px rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(12px);
+    }
+
+    .profile-sidebar {
+        padding: 24px 22px;
+    }
+
+    .avatar-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 220px;
+        height: 220px;
+        margin: 0 auto 20px;
+        border-radius: 28px;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(124, 58, 237, 0.15));
+        border: 1px solid rgba(103, 232, 249, 0.25);
+        box-shadow: 0 20px 40px rgba(14, 165, 233, 0.12);
+    }
+
+    .avatar-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 4.5rem;
+        font-weight: 800;
+        color: #67e8f9;
+    }
+
+    .profile-meta {
+        text-align: center;
+    }
+
+    .profile-name {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.04em;
+    }
+
+    .profile-username {
+        margin: 8px 0 0;
+        color: #7dd3fc;
+        font-weight: 700;
+    }
+
+    .profile-role {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(96, 165, 250, 0.08);
+        border: 1px solid rgba(125, 211, 252, 0.2);
+        color: #bae6fd;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .profile-main {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .stat-card {
+        padding: 22px 20px;
+        border-radius: 22px;
+    }
+
+    .stat-card small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+        margin-bottom: 10px;
+    }
+
+    .stat-card strong {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #f8fafc;
+        letter-spacing: -0.05em;
+    }
+
+    .stat-card .icon {
+        margin-right: 8px;
+        color: #facc15;
+    }
+
+    .stat-card .icon.blue { color: #67e8f9; }
+    .stat-card .icon.green { color: #4ade80; }
+    .stat-card .icon.red { color: #fca5a5; }
+
+    .panel {
+        padding: 22px 20px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        color: #f8fafc;
+        font-weight: 800;
+        font-size: 1.05rem;
+    }
+
+    .panel-header i {
+        color: #67e8f9;
+        margin-right: 8px;
+    }
+
+    .problem-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .problem-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(134, 239, 172, 0.2);
+        color: #86efac;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .problem-empty {
+        color: #94a3b8;
+        padding: 8px 0;
+    }
+
+    .submission-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .submission-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(2, 6, 23, 0.28);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+        color: #e2e8f0;
+    }
+
+    .submission-item strong {
+        color: #f8fafc;
+        font-size: 0.92rem;
+    }
+
+    .submission-item small {
+        color: #94a3b8;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .status-accepted {
+        background: rgba(34, 197, 94, 0.12);
+        color: #86efac;
+    }
+
+    .status-other {
+        background: rgba(96, 165, 250, 0.12);
+        color: #bae6fd;
+    }
+
+    @media (max-width: 991.98px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-shell">
+    <div class="profile-grid">
+        <aside class="profile-sidebar glass-panel">
+            <div class="avatar-box">
+                {% if profile_obj.image %}
+                    <img src="{{ profile_obj.image.url }}" alt="{{ display_name }}">
+                {% else %}
+                    <div class="avatar-fallback">{{ profile_user.username|slice:':1'|upper }}</div>
+                {% endif %}
+            </div>
+
+            <div class="profile-meta">
+                <h1 class="profile-name">{{ display_name }}</h1>
+                <p class="profile-username">@{{ profile_user.username }}</p>
+                <div class="profile-role"><i class="fa-solid fa-shield-heart"></i> {{ school_label }}</div>
+            </div>
+        </aside>
+
+        <main class="profile-main">
+            <div class="stats-row">
+                <div class="stat-card glass-panel">
+                    <small>RoboRating</small>
+                    <strong><i class="fa-solid fa-trophy icon blue"></i>{{ rating }}</strong>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <small>Reyting</small>
+                    <strong><i class="fa-solid fa-medal icon"></i>#{{ rank }}</strong>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <small>Yechilgan</small>
+                    <strong><i class="fa-solid fa-check icon green"></i>{{ solved_count }}</strong>
+                </div>
+
+                <div class="stat-card glass-panel">
+                    <small>Kontest bali</small>
+                    <strong><i class="fa-solid fa-chart-line icon red"></i>{{ contest_score }}</strong>
+                </div>
+            </div>
+
+            <div class="panel glass-panel">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-list-check"></i>Yechilgan masalalar</span>
+                    <strong>{{ solved_count }}</strong>
+                </div>
+                {% if solved_problems %}
+                    <div class="problem-list">
+                        {% for problem in solved_problems %}
+                            <span class="problem-badge">{{ problem.title }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="problem-empty">Hozircha bu foydalanuvchi hech qanday masalani yechmagan.</div>
+                {% endif %}
+            </div>
+
+            <div class="panel glass-panel">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-clock-rotate-left"></i>Yakuniy urinishlar</span>
+                    <strong>{{ total_submissions }}</strong>
+                </div>
+
+                {% if submission_history %}
+                    <div class="submission-list">
+                        {% for sub in submission_history %}
+                            <div class="submission-item">
+                                <div>
+                                    <strong>{{ sub.problem.title }}</strong><br>
+                                    <small>{{ sub.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                {% if sub.status == 'Qabul qilindi' %}
+                                    <span class="status-pill status-accepted">Qabul</span>
+                                {% else %}
+                                    <span class="status-pill status-other">{{ sub.status }}</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="problem-empty">Urinishlar mavjud emas.</div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

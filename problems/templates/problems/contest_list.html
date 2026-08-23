@@ -6,47 +6,52 @@
 <style>
     /* Robocontest uslubidagi Filtr Tablari */
     .contest-tabs .nav-link {
-        color: rgba(255, 255, 255, 0.6) !important;
+        color: rgba(226, 232, 240, 0.82) !important;
         border-radius: 12px;
         font-weight: 600;
         margin-right: 10px;
-        border: 1px solid rgba(0, 212, 255, 0.1);
+        border: 1px solid rgba(148, 163, 184, 0.25);
         padding: 10px 20px;
         transition: 0.3s;
-        background: rgba(255, 255, 255, 0.01);
+        background: rgba(15, 23, 42, 0.7);
         white-space: nowrap;
     }
     .contest-tabs .nav-link:hover {
-        color: var(--neon-cyan) !important;
-        background: rgba(0, 212, 255, 0.05);
-        border-color: rgba(0, 212, 255, 0.3);
+        color: #e2e8f0 !important;
+        background: rgba(30, 41, 59, 0.9);
+        border-color: rgba(96, 165, 250, 0.45);
     }
     .contest-tabs .nav-link.active-tab {
-        background: var(--neon-cyan) !important;
-        color: #000b18 !important;
-        border-color: var(--neon-cyan);
-        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+        color: #ffffff !important;
+        border-color: rgba(96, 165, 250, 0.7);
+        box-shadow: 0 0 18px rgba(96, 165, 250, 0.25);
     }
 
     /* Qidiruv dizayni */
     .search-box {
-        background: rgba(0, 0, 0, 0.3) !important;
-        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        background: rgba(15, 23, 42, 0.9) !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
         border-radius: 12px 0 0 12px !important;
-        color: #fff !important;
+        color: #f8fafc !important;
         padding: 10px 20px;
         transition: 0.3s;
     }
+    .search-box::placeholder {
+        color: rgba(148, 163, 184, 0.9) !important;
+    }
     .search-box:focus {
-        background: rgba(0, 0, 0, 0.5) !important;
-        border-color: var(--neon-cyan) !important;
-        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2) !important;
+        background: rgba(15, 23, 42, 1) !important;
+        border-color: rgba(96, 165, 250, 0.7) !important;
+        box-shadow: 0 0 15px rgba(96, 165, 250, 0.18) !important;
         outline: none;
     }
     .btn-search {
         border-radius: 0 12px 12px 0 !important;
-        border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
         border-left: none !important;
+        background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+        color: #fff !important;
     }
 
     /* Jadval elementlari va To'g'rilangan Fon */
@@ -54,62 +59,60 @@
     .table title, .table thead, .table tbody, .table tr { background: transparent !important; }
     
     .table thead th { 
-        border: none; color: rgba(0, 212, 255, 0.6); font-size: 0.8rem; 
+        border: none; color: #cbd5e1; font-size: 0.8rem; 
         text-transform: uppercase; letter-spacing: 1.5px; padding: 15px 25px;
     }
     
-    /* Qatorning oq bo'lib qolgan fonini to'g'rilaymiz */
     .table tbody tr { 
-        background: rgba(255, 255, 255, 0.03) !important;
+        background: rgba(15, 23, 42, 0.82) !important;
         backdrop-filter: blur(10px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        box-shadow: 0 5px 15px rgba(2, 6, 23, 0.3);
         transition: all 0.3s ease;
-        border: 1px solid rgba(0, 212, 255, 0.1) !important;
+        border: 1px solid rgba(148, 163, 184, 0.18) !important;
     }
     .table tbody tr:hover { 
         transform: translateY(-3px); 
-        box-shadow: 0 10px 30px rgba(0,212,255,0.25);
-        background: rgba(255, 255, 255, 0.06) !important;
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.18);
+        background: rgba(15, 23, 42, 0.96) !important;
     }
     .table td { 
         padding: 22px 25px !important; 
         border: none !important; 
         vertical-align: middle; 
-        color: #ffffff !important;
-        background: transparent !important; /* Bootstrapning oq fonini o'chiradi */
+        color: #f8fafc !important;
+        background: transparent !important;
     }
     .table td:first-child { border-radius: 15px 0 0 15px; border-left: 4px solid transparent; }
     .table td:last-child { border-radius: 0 15px 15px 0; }
-    .table tr:hover td:first-child { border-left-color: var(--neon-cyan); }
+    .table tr:hover td:first-child { border-left-color: rgba(96, 165, 250, 0.8); }
 
-    .contest-title { color: #ffffff !important; font-weight: 700; text-decoration: none; font-size: 1.1rem; transition: 0.2s; }
-    .contest-title:hover { color: var(--neon-cyan) !important; }
+    .contest-title { color: #f8fafc !important; font-weight: 700; text-decoration: none; font-size: 1.1rem; transition: 0.2s; }
+    .contest-title:hover { color: #7dd3fc !important; }
     
-    /* TO'G'RILANGAN NISHONLAR (BADGES) */
     .status-badge {
         border-radius: 30px; 
         padding: 8px 16px; 
         font-weight: 700; 
         font-size: 0.75rem; 
         text-transform: uppercase;
-        white-space: nowrap; /* Matnni majburlab bitta qatorda saqlaydi */
+        white-space: nowrap;
         display: inline-flex;
         align-items: center;
         gap: 6px;
     }
-    .status-active { background: rgba(46, 204, 113, 0.15) !important; color: #2ecc71 !important; border: 1px solid rgba(46, 204, 113, 0.4) !important; }
-    .status-finished { background: rgba(231, 76, 60, 0.15) !important; color: #e74c3c !important; border: 1px solid rgba(231, 76, 60, 0.4) !important; }
-    .status-pending { background: rgba(241, 196, 15, 0.15) !important; color: #f1c40f !important; border: 1px solid rgba(241, 196, 15, 0.4) !important; }
+    .status-active { background: rgba(16, 185, 129, 0.12) !important; color: #86efac !important; border: 1px solid rgba(16, 185, 129, 0.35) !important; }
+    .status-finished { background: rgba(239, 68, 68, 0.12) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.35) !important; }
+    .status-pending { background: rgba(245, 158, 11, 0.12) !important; color: #fcd34d !important; border: 1px solid rgba(245, 158, 11, 0.35) !important; }
 
     .btn-enter { 
-        background-color: #000c1a !important; color: var(--neon-cyan) !important; border-radius: 12px; 
-        padding: 10px 25px; font-weight: 800; border: 1px solid var(--neon-cyan) !important; 
+        background: linear-gradient(135deg, rgba(15, 23, 42, 1), rgba(30, 41, 59, 1)) !important; color: #e0f2fe !important; border-radius: 12px; 
+        padding: 10px 25px; font-weight: 800; border: 1px solid rgba(96, 165, 250, 0.45) !important; 
         transition: 0.3s; font-size: 0.85rem; text-decoration: none; display: inline-block;
         white-space: nowrap;
     }
     .btn-enter:hover { 
-        background-color: var(--neon-cyan) !important; color: #000b18 !important; 
-        box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #ffffff !important; 
+        box-shadow: 0 0 20px rgba(96, 165, 250, 0.24);
     }
 </style>
 {% endblock %}
@@ -124,7 +127,7 @@
         </div>
         <div class="col-md-6">
             <form method="GET" action="" class="d-flex justify-content-md-end m-0">
-                <input type="hidden" name="tab" value="{{ active_tab|default:'barchasi' }}">
+                <input type="hidden" name="status" value="{{ active_tab|default:'all' }}">
                 <div class="input-group" style="max-width: 360px; width: 100%;">
                     <input type="text" name="q" class="form-control search-box" placeholder="Musobaqalardan qidirish..." value="{{ search_query|default:'' }}">
                     <button class="btn btn-info btn-search" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -134,16 +137,16 @@
     </div>
 
     <div class="contest-tabs d-flex border-bottom border-secondary pb-3 mb-4 overflow-auto">
-        <a href="?tab=barchasi&q={{ search_query|default:'' }}" class="nav-link {% if active_tab == 'barchasi' or not active_tab %}active-tab{% endif %}">
+        <a href="?status=all{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="nav-link {% if active_tab == 'all' or not active_tab %}active-tab{% endif %}">
             <i class="fa-solid fa-list-ul me-1"></i> Barchasi
         </a>
-        <a href="?tab=davom-etayotgan&q={{ search_query|default:'' }}" class="nav-link {% if active_tab == 'davom-etayotgan' %}active-tab{% endif %}">
+        <a href="?status=active{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="nav-link {% if active_tab == 'active' %}active-tab{% endif %}">
             <i class="fa-solid fa-circle-play me-1" style="color: #2ecc71;"></i> Davom etmoqda
         </a>
-        <a href="?tab=kutilayotgan&q={{ search_query|default:'' }}" class="nav-link {% if active_tab == 'kutilayotgan' %}active-tab{% endif %}">
+        <a href="?status=upcoming{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="nav-link {% if active_tab == 'upcoming' %}active-tab{% endif %}">
             <i class="fa-solid fa-clock me-1" style="color: #f1c40f;"></i> Kelgusi musobaqalar
         </a>
-        <a href="?tab=tugagan&q={{ search_query|default:'' }}" class="nav-link {% if active_tab == 'tugagan' %}active-tab{% endif %}">
+        <a href="?status=ended{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="nav-link {% if active_tab == 'ended' %}active-tab{% endif %}">
             <i class="fa-solid fa-circle-stop me-1" style="color: #e74c3c;"></i> Tugagan
         </a>
     </div>
@@ -168,12 +171,12 @@
                     </td>
                     <td class="text-white-50 small">{{ contest.start_time|date:"d.m.Y H:i" }}</td>
                     <td>
-                        {% if contest.is_active %}
-                            <span class="status-badge status-active"><i class="fa-solid fa-circle-play"></i>Davom etmoqda</span>
-                        {% elif contest.is_finished %}
+                        {% if contest.computed_status == 'upcoming' %}
+                            <span class="status-badge status-pending"><i class="fa-solid fa-clock"></i>Kelgusi musobaqalar</span>
+                        {% elif contest.computed_status == 'ended' %}
                             <span class="status-badge status-finished"><i class="fa-solid fa-circle-stop"></i>Tugagan</span>
                         {% else %}
-                            <span class="status-badge status-pending"><i class="fa-solid fa-clock"></i>Kutilmoqda</span>
+                            <span class="status-badge status-active"><i class="fa-solid fa-circle-play"></i>Davom etmoqda</span>
                         {% endif %}
                     </td>
                     <td class="text-end">
@@ -184,9 +187,19 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-5">
-                        <i class="fa-solid fa-folder-open d-block fs-3 mb-2 text-secondary"></i>
-                        Mos keladigan musobaqalar topilmadi.
+                    <td colspan="5" class="text-center py-5">
+                        <div class="d-inline-block px-4 py-3 rounded-4 border border-secondary text-muted" style="background: rgba(15, 23, 42, 0.7);">
+                            <i class="fa-solid fa-folder-open d-block fs-3 mb-2 text-secondary"></i>
+                            {% if active_tab == 'upcoming' %}
+                                Hozircha kutilayotgan musobaqalar mavjud emas.
+                            {% elif active_tab == 'active' %}
+                                Hozircha davom etayotgan musobaqalar mavjud emas.
+                            {% elif active_tab == 'ended' %}
+                                Hozircha tugagan musobaqalar mavjud emas.
+                            {% else %}
+                                Mos keladigan musobaqalar topilmadi.
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

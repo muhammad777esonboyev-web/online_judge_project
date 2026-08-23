@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 # 1. MASALALAR MODELI
 class Problem(models.Model):
@@ -36,9 +37,35 @@ class Contest(models.Model):
         return self.title
 
     @property
+    def computed_status(self):
+        now = timezone.now()
+        if now < self.start_time:
+            return 'upcoming'
+        if now <= self.end_time:
+            return 'active'
+        return 'ended'
+
+    @property
     def is_finished(self):
-        from django.utils import timezone
-        return timezone.now() > self.end_time
+        return self.computed_status == 'ended'
+
+    @property
+    def is_pending(self):
+        return self.computed_status == 'upcoming'
+
+class ContestTeam(models.Model):
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name='teams', verbose_name="Musobaqa")
+    team_name = models.CharField(max_length=120, verbose_name="Jamoa nomi")
+    members = models.ManyToManyField(User, related_name='contest_teams', blank=True, verbose_name="Jamoa a'zolari")
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_teams', verbose_name="Yaratuvchi")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Yaratilgan vaqt")
+
+    class Meta:
+        unique_together = ('contest', 'team_name')
+
+    def __str__(self):
+        return self.team_name
+
 
 # 4. KOD URINISHLAR MODELI
 class Submission(models.Model):
@@ -48,9 +75,9 @@ class Submission(models.Model):
     language = models.CharField(max_length=50, verbose_name="Dasturlash tili")
     status = models.CharField(max_length=100, default="Kutilmoqda", verbose_name="Holati")
     contest = models.ForeignKey(Contest, on_delete=models.SET_NULL, null=True, blank=True, related_name='c_submissions', verbose_name="Musobaqa")
+    contest_team = models.ForeignKey(ContestTeam, on_delete=models.SET_NULL, null=True, blank=True, related_name='submissions', verbose_name="Jamoa")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Yuborilgan vaqt")
     
-    # 👈 YANGILANDI: Default yozuvlar olib tashlandi, endi qiymatlar dinamik yoziladi
     execution_time = models.CharField(max_length=50, blank=True, null=True, verbose_name="Sarflangan vaqt")
     memory_used = models.CharField(max_length=50, blank=True, null=True, verbose_name="Sarflangan xotira")
 

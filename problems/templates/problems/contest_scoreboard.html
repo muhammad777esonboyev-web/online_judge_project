@@ -83,10 +83,17 @@
                 <i class="fa-solid fa-chart-column text-info me-3"></i>OLIMPIADA MONITORI
             </h1>
             <p class="text-info small letter-spacing-2 mt-2 text-uppercase">{{ contest.title }}</p>
+            {% if contest_status == 'upcoming' %}
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mt-2">KUTILMOQDA</span>
+            {% elif contest_status == 'active' %}
+                <span class="badge bg-success px-3 py-2 rounded-pill fw-bold mt-2">DAVOM ETMOQDA</span>
+            {% else %}
+                <span class="badge bg-danger px-3 py-2 rounded-pill fw-bold mt-2">TUGAGAN</span>
+            {% endif %}
         </div>
         <div>
             <a href="{% url 'contest_detail' contest.id %}" class="btn btn-outline-info rounded-pill px-4 fw-bold">
-                <i class="fa-solid fa-arrow-left me-2"></i>MUSOBAQAGA QAYTISH
+                <i class="fa-solid fa-arrow-left me-2"></i>Musobaqaga qaytish
             </a>
         </div>
     </div>
@@ -96,8 +103,9 @@
             <thead>
                 <tr class="text-info">
                     <th width="7%" class="py-3">O'rin</th>
-                    <th width="25%" class="py-3 text-start">Foydalanuvchi</th>
-                    <th width="10%" class="py-3">Yechilgan</th>
+                    <th width="20%" class="py-3 text-start">Jamoa</th>
+                    <th width="20%" class="py-3 text-start">Ishtirokchilar</th>
+                    <th width="10%" class="py-3">Umumiy ball</th>
                     <th width="10%" class="py-3">Jarima</th>
                   {% for p in problems %}
                     <th class="py-3">
@@ -126,7 +134,11 @@
                     </td>
                     
                     <td class="py-4 h5 fw-bold text-white text-start">
-                        <i class="fa-solid fa-user-ninja me-2 text-secondary small"></i>{{ c.user.username }}
+                        <i class="fa-solid fa-users me-2 text-secondary small"></i>{{ c.team.team_name }}
+                    </td>
+                    
+                    <td class="py-4 text-start text-white-50">
+                        {% for member in c.members %}{{ member.username }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
                     </td>
                     
                     <td class="py-4">
