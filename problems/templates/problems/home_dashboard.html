@@ -1,179 +1,147 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}CyberLab | Kiber Boshqaruv Paneli{% endblock %}
 
-{% block extra_style %}
-<style>
-    /* Bosh sahifa uchun maxsus vizual effektlar */
-    .dashboard-welcome {
-        border-left: 5px solid var(--neon-cyan);
-        padding-left: 20px;
-    }
-
-    /* Dinamik Statistika Vidjetlari */
-    .stat-mini-card {
-        background: rgba(0, 18, 32, 0.6) !important;
-        border: 1px solid rgba(0, 212, 255, 0.15);
-        border-radius: 15px;
-        padding: 20px;
-        transition: 0.3s ease;
-    }
-    .stat-mini-card:hover {
-        border-color: var(--neon-cyan);
-        box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
-    }
-    
-    /* 🌟 YANGI QO'SHILDI: Yozuvlar uchun yorqin kiber-dizayn */
-    .stat-title {
-        color: #e2e8f0; /* Yorqin oq-kulrang */
-        font-size: 0.85rem;
-        font-weight: 800;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        text-shadow: 0 0 10px rgba(0, 212, 255, 0.5); /* Neon porlash */
-        margin-bottom: 8px;
-    }
-
-    .stat-number {
-        font-family: 'Consolas', monospace;
-        font-size: 1.8rem;
-        font-weight: 800;
-        color: var(--neon-cyan);
-    }
-
-    /* TO'RTTA ASOSIY KIBER-KARTOCHKA */
-    .cyber-service-card {
-        background: rgba(255, 255, 255, 0.02) !important;
-        backdrop-filter: blur(15px) !important;
-        border: 1px solid rgba(0, 212, 255, 0.1) !important;
-        border-radius: 20px;
-        padding: 30px;
-        height: 100%;
-        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        text-decoration: none !important;
-        display: block;
-        color: #ffffff !important;
-    }
-    .cyber-service-card:hover {
-        transform: translateY(-5px);
-        background: rgba(255, 255, 255, 0.04) !important;
-        border-color: var(--neon-cyan) !important;
-        box-shadow: 0 10px 25px rgba(0, 212, 255, 0.15);
-    }
-    .cyber-icon-box {
-        width: 60px;
-        height: 60px;
-        line-height: 60px;
-        background: rgba(0, 212, 255, 0.05);
-        border: 1px solid rgba(0, 212, 255, 0.2);
-        border-radius: 12px;
-        text-align: center;
-        font-size: 1.5rem;
-        color: var(--neon-cyan);
-        margin-bottom: 20px;
-        transition: 0.3s;
-    }
-    .cyber-service-card:hover .cyber-icon-box {
-        background: var(--neon-cyan);
-        color: #000b18;
-        box-shadow: 0 0 15px var(--neon-cyan);
-    }
-
-    /* Yangiliklar va Banner grid tizimi */
-    .banner-card {
-        background: linear-gradient(135deg, rgba(0, 18, 32, 0.8), rgba(0, 11, 24, 0.9)) !important;
-        border: 1px solid rgba(0, 212, 255, 0.2);
-        border-radius: 18px;
-        overflow: hidden;
-        transition: 0.3s;
-    }
-    .banner-card:hover {
-        border-color: var(--neon-cyan);
-        box-shadow: 0 5px 20px rgba(0, 212, 255, 0.1);
-    }
-    .banner-status {
-        font-size: 0.75rem;
-        font-weight: 800;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        padding: 4px 12px;
-        border-radius: 30px;
-        display: inline-block;
-    }
-</style>
-{% endblock %}
+{% block extra_style %}{% endblock %}
 
 {% block content %}
-<div class="content-card mb-4 p-4 p-md-5">
-    <div class="row align-items-center g-4">
+<section class="dashboard-hero p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4 g-lg-4">
         <div class="col-lg-7">
             <div class="dashboard-welcome">
-                <h1 class="fw-bold text-white mb-2" style="letter-spacing: 1px;">CYBERLAB</h1>
-                <p class="text-white-50 m-0" style="font-size: 1.05rem; line-height: 1.6;">
-                    Algoritmik bilimingizni rivojlantirish, musobaqalarda qatnashish va texnik suhbatlarga mukammal tayyorgarlik ko'rish uchun mo'ljallangan yuqori texnologiyali raqobat platformasi. O'rganing, kod yozing va eng kuchlilar reytingida o'z o'rningizni band eting!
+                <div class="dashboard-eyebrow">Yangi avlod online judge</div>
+                <h1 class="dashboard-title"><span>CYBERLAB</span></h1>
+                <p class="dashboard-copy m-0">
+                    Algoritmik fikrlashni charxlang. Masalalarni yeching, kodni sinovdan o'tkazing va musobaqalarda qatnashing.
                 </p>
+                <div class="dashboard-actions">
+                    <a href="{% url 'problem_list' %}" class="dashboard-action dashboard-action-primary"><i class="fa-solid fa-code"></i> Masalalarni ko'rish</a>
+                    <a href="{% url 'contest_list' %}" class="dashboard-action"><i class="fa-solid fa-trophy"></i> Musobaqalar</a>
+                </div>
             </div>
         </div>
         <div class="col-lg-5">
-            <div class="row g-3">
-                <div class="col-6">
-                    <div class="stat-mini-card text-center">
-                        <div class="stat-title">Masalalar</div>
-                        <div class="stat-number">{{ total_problems }}</div>
-                    </div>
+            <div class="hero-terminal" role="region" aria-label="CyberLab terminal oynasi">
+                <div class="hero-terminal-bar">
+                    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="terminal-caption">cyberlab — bash</span>
+                    <img src="{% static 'img/cyberlab-hero.svg' %}" alt="" aria-hidden="true" class="terminal-mark">
                 </div>
-                <div class="col-6">
-                    <div class="stat-mini-card text-center">
-                        <div class="stat-title">Dasturchilar</div>
-                        <div class="stat-number">{{ total_users }}</div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="stat-mini-card text-center py-3">
-                        <div class="stat-title">Jami Urinishlar</div>
-                        <div class="stat-number" style="color: #2ecc71;">{{ total_submissions }}</div>
-                    </div>
+                <div class="hero-terminal-body" aria-live="off">
+                    <div class="terminal-line"><span class="terminal-prompt">~/cyberlab $</span> <span id="terminalTyping" class="terminal-typing"></span><span class="terminal-caret" aria-hidden="true"></span></div>
+                    <div class="terminal-comment"># Yechimingizni yozing va tekshiring</div>
+                    <div class="terminal-command-hint"><span class="terminal-mini-prompt">&gt;</span> Python 3 <span aria-hidden="true">·</span> C++</div>
                 </div>
             </div>
         </div>
     </div>
+</section>
+
+<section class="dashboard-stats row g-3 g-lg-4 mb-4" aria-label="Platforma statistikasi">
+    <div class="col-6 col-lg-4">
+        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
+            <div><div class="dashboard-stat-label">Masalalar</div><div class="dashboard-stat-number">{{ total_problems }}</div></div>
+            <span class="dashboard-stat-icon"><i class="fa-solid fa-code"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
+            <div><div class="dashboard-stat-label">Dasturchilar</div><div class="dashboard-stat-number">{{ total_users }}</div></div>
+            <span class="dashboard-stat-icon"><i class="fa-solid fa-users"></i></span>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
+            <div><div class="dashboard-stat-label">Jami urinishlar</div><div class="dashboard-stat-number">{{ total_submissions }}</div></div>
+            <span class="dashboard-stat-icon"><i class="fa-solid fa-paper-plane"></i></span>
+        </div>
+    </div>
+</section>
+
+<section class="workflow-section mb-5" aria-labelledby="workflow-title">
+    <div class="mb-4">
+        <div class="dashboard-eyebrow mb-2">Oddiy jarayon</div>
+        <h2 id="workflow-title" class="dashboard-section-heading mb-0">Qanday ishlaydi?</h2>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-number">01</span>
+                <span class="workflow-icon"><i class="fa-solid fa-list-check"></i></span>
+                <h3>Masala tanla</h3>
+                <p>Masalalar ro'yxatidan o'zingizga mos topshiriqni oching.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-number">02</span>
+                <span class="workflow-icon"><i class="fa-solid fa-terminal"></i></span>
+                <h3>Kod yoz</h3>
+                <p>Python yoki C++ tanlab, yechimingizni muharrirda tayyorlang.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-number">03</span>
+                <span class="workflow-icon"><i class="fa-solid fa-square-poll-vertical"></i></span>
+                <h3>Natijani ol</h3>
+                <p>Yechimni yuboring va tekshiruv natijasini ko'ring.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <div class="dashboard-eyebrow mb-2">Platforma imkoniyatlari</div>
+            <h2 class="dashboard-section-heading mb-0">O'rganing, yeching, o'sing</h2>
+        </div>
+        <img class="dashboard-orbit-art" src="{% static 'img/cyberlab-orbit.svg' %}" alt="" aria-hidden="true">
+    </div>
+    <div class="row g-3 g-lg-4">
+        <div class="col-md-6 col-xl-3">
+            <a href="{% url 'how_to_use' %}" class="cyber-service-card">
+                <div class="cyber-icon-box"><i class="fa-solid fa-circle-info"></i></div>
+                <h4 class="fw-bold mb-2">Tizimda ishlash</h4>
+                <p class="text-white-50 small m-0">CyberLab, Monaco muharriri va avtomatik hakamlik tizimidan foydalanish bo'yicha qo'llanma.</p>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="{% url 'problem_list' %}" class="cyber-service-card">
+                <div class="cyber-icon-box"><i class="fa-solid fa-code"></i></div>
+                <h4 class="fw-bold mb-2">Masalalar</h4>
+                <p class="text-white-50 small m-0">Turli qiyinchilikdagi algoritmlar va testlar bilan bilimingizni amalda sinang.</p>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="{% url 'contest_list' %}" class="cyber-service-card">
+                <div class="cyber-icon-box"><i class="fa-solid fa-trophy"></i></div>
+                <h4 class="fw-bold mb-2">Olimpiadalar</h4>
+                <p class="text-white-50 small m-0">Vaqt bilan bellashing, yechimlaringizni yuboring va peshqadamlar qatoriga chiqing.</p>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="{% url 'leaderboard' %}" class="cyber-service-card">
+                <div class="cyber-icon-box"><i class="fa-solid fa-ranking-star"></i></div>
+                <h4 class="fw-bold mb-2">Foydalanuvchilar</h4>
+                <p class="text-white-50 small m-0">CyberLab dasturchilari natijalari bilan tanishing va o'z o'rningizni kuzating.</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <span class="dashboard-stat-icon"><i class="fa-solid fa-bullhorn"></i></span>
+    <div>
+        <div class="dashboard-eyebrow mb-1">Yangiliklardan xabardor bo'ling</div>
+        <h2 class="dashboard-section-heading mb-0">So'nggi musobaqalar</h2>
+    </div>
 </div>
-
-<div class="row g-4 mb-5">
-    <div class="col-md-6 col-xl-3">
-        <a href="{% url 'how_to_use' %}" class="cyber-service-card">
-            <div class="cyber-icon-box"><i class="fa-solid fa-circle-info"></i></div>
-            <h4 class="fw-bold mb-2">Tizimda ishlash</h4>
-            <p class="text-white-50 small m-0">CyberLab terminali, Monako muharriri va avtomatlashtirilgan hakamlik tizimidan to'g'ri foydalanish qoidalari.</p>
-        </a>
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-        <a href="{% url 'problem_list' %}" class="cyber-service-card">
-            <div class="cyber-icon-box"><i class="fa-solid fa-code"></i></div>
-            <h4 class="fw-bold mb-2">Masalalar</h4>
-            <p class="text-white-50 small m-0">Turli qiyinchilikdagi algoritmlar, test namunalari va texnik cheklovlar zanjiridan iborat masalalar to'plami.</p>
-        </a>
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-        <a href="{% url 'contest_list' %}" class="cyber-service-card">
-            <div class="cyber-icon-box"><i class="fa-solid fa-trophy"></i></div>
-            <h4 class="fw-bold mb-2">Olimpiadalar</h4>
-            <p class="text-white-50 small m-0">ACM/ICPC jarima tizimida o'tadigan, jonli taymer va dynamic monitorga ega bo'lgan faol musobaqalar.</p>
-        </a>
-    </div>
-
-    <div class="col-md-6 col-xl-3">
-        <a href="{% url 'leaderboard' %}" class="cyber-service-card">
-            <div class="cyber-icon-box"><i class="fa-solid fa-ranking-star"></i></div>
-            <h4 class="fw-bold mb-2">Foydalanuvchilar</h4>
-            <p class="text-white-50 small m-0">Yechilgan masalalar soni bo'yicha CyberLab platformasining eng kuchli dasturchilari peshqadamlar jadvali.</p>
-        </a>
-    </div>
-</div>
-
-<h3 class="fw-bold text-white mb-4"><i class="fa-solid fa-bullhorn text-info me-2"></i> So'nggi yangiliklar va Musobaqalar</h3>
 <div class="row g-4">
     {% for contest in recent_contests %}
     <div class="col-md-4">
@@ -206,4 +174,8 @@
     </div>
     {% endfor %}
 </div>
+{% endblock %}
+
+{% block extra_script %}
+<script src="{% static 'js/hero-terminal.js' %}" defer></script>
 {% endblock %}

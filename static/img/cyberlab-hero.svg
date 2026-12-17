@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">CyberLab coding network</title>
+  <desc id="desc">Original abstract illustration of a code window surrounded by connected glowing nodes.</desc>
+  <defs>
+    <linearGradient id="panel" x1="154" x2="506" y1="116" y2="397" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#172554" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#111827" stop-opacity=".94"/>
+    </linearGradient>
+    <linearGradient id="stroke" x1="141" x2="501" y1="120" y2="401" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset=".52" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="code" x1="229" x2="405" y1="218" y2="327" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DD3FC"/>
+      <stop offset="1" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="matrix(0 214 -251 0 335 248)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6366F1" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" width="1.7" height="1.7" x="-.35" y="-.35" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <ellipse cx="335" cy="252" fill="url(#halo)" rx="250" ry="214"/>
+  <g stroke="url(#stroke)" stroke-linecap="round" stroke-width="2" opacity=".55">
+    <path d="m126 141 67 34m-64 201 70-41m312-185-76 39m82 183-83-39M320 66v58m0 275v55"/>
+    <path d="m102 142 27-1-2 27m410-29-27-1 2 27M102 373l27 1-2-27m410 26-27 1 2-27" opacity=".7"/>
+  </g>
+  <g fill="#111827" stroke="url(#stroke)" stroke-width="2">
+    <circle cx="111" cy="135" r="13"/><circle cx="527" cy="135" r="13"/>
+    <circle cx="111" cy="380" r="13"/><circle cx="527" cy="380" r="13"/>
+    <circle cx="320" cy="55" r="10"/><circle cx="320" cy="465" r="10"/>
+  </g>
+  <g fill="#67E8F9" filter="url(#glow)" opacity=".7">
+    <circle cx="111" cy="135" r="8"/><circle cx="527" cy="380" r="8"/><circle cx="320" cy="55" r="7"/>
+  </g>
+  <rect x="143" y="119" width="354" height="282" rx="24" fill="url(#panel)" stroke="url(#stroke)" stroke-opacity=".7" stroke-width="2"/>
+  <path d="M144 158h352" stroke="#64748B" stroke-opacity=".45"/>
+  <g fill="#94A3B8">
+    <circle cx="170" cy="139" r="5"/><circle cx="188" cy="139" r="5"/><circle cx="206" cy="139" r="5"/>
+  </g>
+  <rect x="434" y="131" width="42" height="15" rx="7.5" fill="#312E81" fill-opacity=".8"/>
+  <circle cx="445" cy="138.5" r="3" fill="#67E8F9"/>
+  <path d="m235 222-37 34 37 34m170-68 37 34-37 34m-54-78-36 88" stroke="url(#code)" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+  <rect x="225" y="326" width="81" height="7" rx="3.5" fill="#38BDF8" fill-opacity=".72"/>
+  <rect x="316" y="326" width="111" height="7" rx="3.5" fill="#818CF8" fill-opacity=".55"/>
+  <rect x="225" y="347" width="141" height="7" rx="3.5" fill="#A78BFA" fill-opacity=".5"/>
+  <g>
+    <rect x="76" y="238" width="72" height="58" rx="16" fill="#111827" stroke="#38BDF8" stroke-opacity=".65"/>
+    <path d="m99 258-10 9 10 9m25-18 10 9-10 9m-8-22-9 27" stroke="#7DD3FC" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <rect x="492" y="253" width="72" height="58" rx="16" fill="#111827" stroke="#A78BFA" stroke-opacity=".7"/>
+    <path d="M514 273h28m-28 9h20m-20 9h24" stroke="#C4B5FD" stroke-linecap="round" stroke-width="3"/>
+  </g>
+  <g fill="#A5B4FC">
+    <circle cx="184" cy="87" r="3"/><circle cx="464" cy="90" r="4"/><circle cx="574" cy="203" r="3"/>
+    <circle cx="62" cy="323" r="4"/><circle cx="419" cy="438" r="3"/><circle cx="238" cy="435" r="4"/>
+  </g>
+</svg>
