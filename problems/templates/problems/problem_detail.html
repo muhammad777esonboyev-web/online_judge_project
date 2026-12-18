@@ -80,10 +80,16 @@
                 </div>
                 <textarea id="hiddenCode" name="code" class="hidden"></textarea>
 
+                {% if judge_enabled %}
                 <button type="button" onclick="submitCode()" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-primary-500/20 transition hover:opacity-95">
                     Yechishni tekshirish
                     <i class="fa-solid fa-bolt-lightning"></i>
                 </button>
+                {% else %}
+                <div role="status" class="mt-5 rounded-2xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                    Kod yuborish vaqtincha o‘chirilgan. Judge xavfsiz sandboxga ko‘chirilgach yoqiladi.
+                </div>
+                {% endif %}
             </form>
         </section>
     </div>
@@ -112,17 +118,17 @@
                     <tr class="text-sm text-slate-700 dark:text-slate-200">
                         <td class="py-3 pr-4">
                             {% if submission.status == 'accepted' %}
-                                <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">Qabul qilindi</span>
+                                <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{{ submission.get_status_display }}</span>
                             {% elif submission.status == 'wrong_answer' %}
-                                <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">Noto'g' javob</span>
+                                <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{{ submission.get_status_display }}</span>
                             {% elif submission.status == 'time_limit' %}
-                                <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Vaqt cheklovi</span>
+                                <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{{ submission.get_status_display }}</span>
                             {% elif submission.status == 'runtime_error' %}
-                                <span class="inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">Runtime xatosi</span>
+                                <span class="inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">{{ submission.get_status_display }}</span>
                             {% elif submission.status == 'compile_error' %}
-                                <span class="inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">Kompilyatsiya xatosi</span>
+                                <span class="inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{{ submission.get_status_display }}</span>
                             {% else %}
-                                <span class="inline-flex rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">Kutilmoqda</span>
+                                <span class="inline-flex rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ submission.get_status_display }}</span>
                             {% endif %}
                         </td>
                         <td class="py-3 pr-4">{{ submission.execution_time|default:'-' }} ms</td>

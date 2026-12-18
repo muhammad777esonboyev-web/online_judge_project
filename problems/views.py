@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
@@ -177,7 +178,7 @@ def home_dashboard(request):
 # 2. FOYDALANUVCHILAR
 def user_list(request):
     users = User.objects.select_related('profile').annotate(
-        solved=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True),
+        solved=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True),
         total_attempts=Count('u_submissions', distinct=True),
     ).order_by('-solved', 'username')
     for u in users:
@@ -194,8 +195,9 @@ def problem_list(request):
     unsolved_only = request.GET.get('unsolved') == 'on'
 
     queryset = Problem.objects.annotate(
-        solver_count=Count('p_submissions', filter=Q(p_submissions__status='Qabul qilindi'), distinct=True),
+        solver_count=Count('p_submissions__user', filter=Q(p_submissions__status=Submission.Status.ACCEPTED), distinct=True),
         total_unique_attempts=Count('p_submissions', distinct=True),
+        accepted_submission_count=Count('p_submissions', filter=Q(p_submissions__status=Submission.Status.ACCEPTED), distinct=True),
     ).order_by('id')
     if search_query:
         queryset = queryset.filter(Q(title__icontains=search_query) | Q(category_name__icontains=search_query))
@@ -205,7 +207,7 @@ def problem_list(request):
         p.formatted_id = f"A{p.id:04d}"
         solver_count = p.solver_count or 0
         total_unique_attempts = p.total_unique_attempts or 0
-        acceptance_rate = int((solver_count / total_unique_attempts) * 100) if total_unique_attempts > 0 else 0
+        acceptance_rate = int((p.accepted_submission_count / total_unique_attempts) * 100) if total_unique_attempts > 0 else 0
         p.dynamic_difficulty = f"{acceptance_rate}%"
         p.acceptance_rate = acceptance_rate
         p.solver_count = solver_count
@@ -224,7 +226,7 @@ def problem_list(request):
         p.status_label = 'Unsolved'
         if request.user.is_authenticated:
             sub = Submission.objects.filter(user=request.user, problem=p)
-            if sub.filter(status='Qabul qilindi').exists():
+            if sub.filter(status=Submission.Status.ACCEPTED).exists():
                 p.user_status = 'passed'
                 p.status_label = 'Solved'
             elif sub.exists():
@@ -257,6 +259,14 @@ def problem_detail(request, problem_id):
     contest_id = request.GET.get('contest') or request.POST.get('contest')
     contest = get_object_or_404(Contest, id=contest_id) if contest_id else None
 
+    if request.method == 'POST' and request.user.is_authenticated and not settings.JUDGE_ENABLED:
+        return render(request, 'problems/problem_detail.html', {
+            'problem': problem,
+            'contest': contest,
+            'user_submissions': [],
+            'judge_enabled': False,
+        }, status=503)
+
     if request.method == 'POST' and request.user.is_authenticated:
         code = request.POST.get('code') or ''
         lang = request.POST.get('language') or 'python'
@@ -280,18 +290,20 @@ def problem_detail(request, problem_id):
         for test in problem.test_cases.all():
             res, out, t, m = run_code(lang, code, test.input_data, problem.time_limit)
             max_t, max_m = max(max_t, t), max(max_m, m)
-            if res == 'Success' and str(out).strip() == str(test.expected_output).strip():
+            if res == 'accepted' and str(out).strip() == str(test.expected_output).strip():
                 continue
 
             final_status = 'wrong_answer'
-            if res == 'Vaqt cheklovi':
-                final_status = 'time_limit'
-            elif res == 'Xotira cheklovi':
-                final_status = 'memory_limit'
-            elif res == 'Bajarilishda xatolik':
-                final_status = 'runtime_error'
-            elif res == 'Kompilyatsiya xatosi':
-                final_status = 'compile_error'
+            if res == 'time_limit':
+                final_status = Submission.Status.TIME_LIMIT
+            elif res == 'memory_limit':
+                final_status = Submission.Status.MEMORY_LIMIT
+            elif res == 'runtime_error':
+                final_status = Submission.Status.RUNTIME_ERROR
+            elif res == 'compile_error':
+                final_status = Submission.Status.COMPILE_ERROR
+            elif res in {'security_error', 'system_error', 'unsupported'}:
+                final_status = Submission.Status.RUNTIME_ERROR
             all_passed = False
             break
 
@@ -318,13 +330,14 @@ def problem_detail(request, problem_id):
         'problem': problem,
         'contest': contest,
         'user_submissions': user_submissions,
+        'judge_enabled': settings.JUDGE_ENABLED,
     })
 
 # 5. REYTING
 def leaderboard(request):
     search_query = (request.GET.get('q') or '').strip()
     queryset = User.objects.annotate(
-        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+        solved_count=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
     )
 
     if search_query:
@@ -367,13 +380,9 @@ def submissions_list(request):
     subs = Submission.objects.all().order_by('-created_at')
     for s in subs:
         s.formatted_id = 11000000 + s.id
-        stat = s.status.strip().lower()
-        if 'qabul' in stat or 'accept' in stat or 'success' in stat:
-            s.status_type, s.status_display = "accepted", "Qabul qilindi"
-        elif 'kutil' in stat or 'pend' in stat:
-            s.status_type, s.status_display = "pending", "Kutilmoqda"
-        else:
-            s.status_type, s.status_display = "error", s.status
+        status_key = _normalize_submission_status(s.status)
+        s.status_type = status_key if status_key in {'accepted', 'pending'} else 'error'
+        s.status_display = s.get_status_display()
     return render(request, 'problems/submissions_list.html', {'submissions': subs})
 
 # 7-18. BOSHQA FUNKSIYALAR
@@ -497,7 +506,7 @@ def user_profile(request, user_id):
     user = get_object_or_404(User, pk=user_id)
     profile_obj, _ = Profile.objects.get_or_create(user=user)
     submissions = Submission.objects.filter(user=user).select_related('problem', 'contest').order_by('-created_at')
-    accepted = submissions.filter(status='Qabul qilindi')
+    accepted = submissions.filter(status=Submission.Status.ACCEPTED)
     solved_problem_ids = list(accepted.values_list('problem_id', flat=True).distinct())
     solved_problems = Problem.objects.filter(id__in=solved_problem_ids).order_by('title')
     solved_count = len(solved_problem_ids)
@@ -505,7 +514,7 @@ def user_profile(request, user_id):
     total_submissions = submissions.count()
 
     leaderboard_users = User.objects.annotate(
-        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+        solved_count=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
     ).order_by('-solved_count', 'username')
     rank = 1
     for idx, ranking_user in enumerate(leaderboard_users, start=1):
@@ -550,13 +559,13 @@ def profile(request):
         return redirect('profile')
 
     all_submissions = Submission.objects.filter(user=request.user)
-    accepted_submissions = all_submissions.filter(status='Qabul qilindi')
+    accepted_submissions = all_submissions.filter(status=Submission.Status.ACCEPTED)
     solved_problems = accepted_submissions.values('problem_id').distinct().count()
     total_system_problems = Problem.objects.count() or 1
     solved_percentage = round((solved_problems / total_system_problems) * 100) if total_system_problems else 0
 
     all_users = User.objects.annotate(
-        solved_count=Count('u_submissions', filter=Q(u_submissions__status='Qabul qilindi'), distinct=True)
+        solved_count=Count('u_submissions', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
     )
     sorted_users = sorted(all_users, key=lambda u: (-u.solved_count, u.username.lower()))
     robo_rank = next((index for index, user in enumerate(sorted_users, start=1) if user.id == request.user.id), len(sorted_users))
@@ -566,8 +575,8 @@ def profile(request):
     for row in all_submissions.values('language').annotate(total=Count('id')).order_by('-total')[:6]:
         lang_name = row['language'] or 'NoName'
         total = row['total']
-        accepted = all_submissions.filter(language=lang_name, status='Qabul qilindi').count()
-        errors = all_submissions.filter(language=lang_name).exclude(status='Qabul qilindi').count()
+        accepted = all_submissions.filter(language=lang_name, status=Submission.Status.ACCEPTED).count()
+        errors = all_submissions.filter(language=lang_name).exclude(status=Submission.Status.ACCEPTED).count()
         lang_rows.append({
             'name': lang_name,
             'accepted': accepted,
@@ -576,7 +585,7 @@ def profile(request):
         })
 
     total_accepted = accepted_submissions.count()
-    total_errors = all_submissions.exclude(status='Qabul qilindi').count()
+    total_errors = all_submissions.exclude(status=Submission.Status.ACCEPTED).count()
     total_all_attempts = all_submissions.count()
 
     return render(request, 'problems/profile.html', {

@@ -80,6 +80,9 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Keep unisolated code execution disabled by default until the judge is sandboxed.
+JUDGE_ENABLED = os.environ.get('JUDGE_ENABLED', 'False').strip().lower() in {'1', 'true', 'yes', 'on'}
+
 # Xavfsizlik sozlamalari
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'

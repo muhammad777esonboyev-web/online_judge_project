@@ -69,11 +69,20 @@ class ContestTeam(models.Model):
 
 # 4. KOD URINISHLAR MODELI
 class Submission(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Kutilmoqda'
+        ACCEPTED = 'accepted', 'Qabul qilindi'
+        WRONG_ANSWER = 'wrong_answer', 'Noto‘g‘ri javob'
+        TIME_LIMIT = 'time_limit', 'Vaqt cheklovi'
+        MEMORY_LIMIT = 'memory_limit', 'Xotira cheklovi'
+        RUNTIME_ERROR = 'runtime_error', 'Ishga tushirishda xato'
+        COMPILE_ERROR = 'compile_error', 'Kompilyatsiya xatosi'
+
     problem = models.ForeignKey(Problem, on_delete=models.CASCADE, related_name='p_submissions', verbose_name="Masala")
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='u_submissions', verbose_name="Foydalanuvchi")
     code = models.TextField(verbose_name="Yuborilgan kod")
     language = models.CharField(max_length=50, verbose_name="Dasturlash tili")
-    status = models.CharField(max_length=100, default="Kutilmoqda", verbose_name="Holati")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, verbose_name="Holati")
     contest = models.ForeignKey(Contest, on_delete=models.SET_NULL, null=True, blank=True, related_name='c_submissions', verbose_name="Musobaqa")
     contest_team = models.ForeignKey(ContestTeam, on_delete=models.SET_NULL, null=True, blank=True, related_name='submissions', verbose_name="Jamoa")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Yuborilgan vaqt")

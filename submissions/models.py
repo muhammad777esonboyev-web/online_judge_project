@@ -13,12 +13,12 @@ class Submission(models.Model):
         ('pending', 'Kutilmoqda'),
         ('compiling', 'Kompilyatsiya'),
         ('running', 'Tekshirilmoqda'),
-        ('accepted', 'Accepted'),
-        ('wrong_answer', 'Wrong Answer'),
-        ('time_limit', 'Time Limit Exceeded'),
-        ('memory_limit', 'Memory Limit Exceeded'),
-        ('runtime_error', 'Runtime Error'),
-        ('compile_error', 'Compilation Error'),
+        ('accepted', 'Qabul qilindi'),
+        ('wrong_answer', 'Noto‘g‘ri javob'),
+        ('time_limit', 'Vaqt cheklovi'),
+        ('memory_limit', 'Xotira cheklovi'),
+        ('runtime_error', 'Ishga tushirishda xato'),
+        ('compile_error', 'Kompilyatsiya xatosi'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)

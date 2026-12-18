@@ -103,7 +103,7 @@ class LeaderboardPageTests(DjangoTestCase):
                     user=user,
                     code='print("hello")',
                     language='Python',
-                    status='Qabul qilindi',
+                    status='accepted',
                 )
 
     def test_leaderboard_has_search_and_active_users_block(self):

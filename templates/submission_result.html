@@ -32,9 +32,9 @@
 <div class="container py-5 submission-result-page" style="max-width: 800px;">
     <!-- Klasslar dinamik ravishda o'zgaradi -->
     <div class="card p-5 text-center result-card 
-        {% if submission.status == 'Accepted' %}status-accepted{% else %}status-error{% endif %}">
+        {% if submission.status == 'accepted' %}status-accepted{% else %}status-error{% endif %}">
         
-        {% if submission.status == 'Accepted' %}
+        {% if submission.status == 'accepted' %}
             <i class="fa-solid fa-circle-check mb-4" style="font-size: 6rem; color: #00ff41;"></i>
             <h1 style="color: #00ff41; font-weight: 900; text-shadow: 0 0 15px #00ff41;">QABUL QILINDI!</h1>
             <p class="text-white-50">Kodingiz barcha testlardan muvaffaqiyatli o'tdi.</p>

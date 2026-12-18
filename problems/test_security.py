@@ -7,7 +7,7 @@ class SecureCodeExecutionTests(TestCase):
     def test_python_code_with_system_call_is_blocked(self):
         result, output, _, _ = run_code('python', "import os; os.system('echo HACKED')", '', 1000)
 
-        self.assertEqual(result, 'Xavfsizlik xatosi')
+        self.assertEqual(result, 'security_error')
         self.assertIn('subprocess', output.lower())
 
     def test_cpp_code_with_system_call_is_blocked(self):
@@ -21,5 +21,5 @@ int main() {
 
         result, output, _, _ = run_code('cpp', code, '', 1000)
 
-        self.assertEqual(result, 'Xavfsizlik xatosi')
+        self.assertEqual(result, 'security_error')
         self.assertIn('system', output.lower())

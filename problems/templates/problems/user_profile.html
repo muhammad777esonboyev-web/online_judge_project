@@ -317,10 +317,10 @@
                                     <strong>{{ sub.problem.title }}</strong><br>
                                     <small>{{ sub.created_at|date:"d.m.Y H:i" }}</small>
                                 </div>
-                                {% if sub.status == 'Qabul qilindi' %}
-                                    <span class="status-pill status-accepted">Qabul</span>
+                                {% if sub.status == 'accepted' %}
+                                    <span class="status-pill status-accepted">{{ sub.get_status_display }}</span>
                                 {% else %}
-                                    <span class="status-pill status-other">{{ sub.status }}</span>
+                                    <span class="status-pill status-other">{{ sub.get_status_display }}</span>
                                 {% endif %}
                             </div>
                         {% endfor %}

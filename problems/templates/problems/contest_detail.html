@@ -249,9 +249,9 @@
                             <td><span class="badge bg-dark text-info border border-info">{{ sub.language|upper }}</span></td>
                             <td class="text-center">
                                 {% with status=sub.status|lower %}
-                                    {% if status == "qabul qilindi" or status == "accepted" %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #00ff41 !important; color: #000; font-weight: bold;">QABUL QILINDI</span>
-                                    {% elif status == "kutilmoqda" or status == "pending" %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ffb000 !important; color: #000; font-weight: bold;">KUTILMOQDA</span>
-                                    {% else %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ff3e3e !important; color: #fff; font-weight: bold;">{{ sub.status|upper }}</span>{% endif %}
+                                    {% if status == 'accepted' %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #00ff41 !important; color: #000; font-weight: bold;">{{ sub.get_status_display|upper }}</span>
+                                    {% elif status == 'pending' %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ffb000 !important; color: #000; font-weight: bold;">{{ sub.get_status_display|upper }}</span>
+                                    {% else %}<span class="badge px-3 py-2 rounded-pill" style="background-color: #ff3e3e !important; color: #fff; font-weight: bold;">{{ sub.get_status_display|upper }}</span>{% endif %}
                                 {% endwith %}
                             </td>
                             <td class="text-white-50 small">{{ sub.created_at|date:"d.m.Y H:i" }}</td>
