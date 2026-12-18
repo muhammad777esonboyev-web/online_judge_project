@@ -128,6 +128,7 @@ class Submission(models.Model):
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     image = models.FileField(upload_to='profile_pics/', blank=True, null=True, verbose_name="Profil rasmi")
+    rating = models.PositiveIntegerField(default=1200, verbose_name="Elo reytingi")
     
     # 🔐 YANGI XAVFSIZLIK MAYDONLARI
     phone_number = models.CharField(max_length=15, blank=True, null=True, unique=True, verbose_name="Telefon raqami")
@@ -136,6 +137,23 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} Profili"
+
+
+class RatingChange(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='rating_changes')
+    contest = models.ForeignKey(Contest, on_delete=models.CASCADE, related_name='rating_changes')
+    old_rating = models.PositiveIntegerField(verbose_name="Oldingi reyting")
+    new_rating = models.PositiveIntegerField(verbose_name="Yangi reyting")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Hisoblangan vaqt")
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+        constraints = [
+            models.UniqueConstraint(fields=('contest', 'user'), name='unique_contest_user_rating_change'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username}: {self.old_rating} → {self.new_rating} ({self.contest})"
 
 # 6. REKLAMA VA KURSLAR MODELI
 class CyberCourse(models.Model):

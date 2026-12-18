@@ -17,6 +17,7 @@ from .models import (
 )
 from .judge import run_code
 from .security import validate_uploaded_file, validate_profile_image, sanitize_rich_text
+from .ratings import rating_history_chart, rating_tier, rating_tier_class
 import uuid
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -500,7 +501,7 @@ def problem_detail(request, problem_id):
 # 5. REYTING
 def leaderboard(request):
     search_query = (request.GET.get('q') or '').strip()
-    queryset = User.objects.annotate(
+    queryset = User.objects.select_related('profile').annotate(
         solved_count=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
     )
 
@@ -514,13 +515,15 @@ def leaderboard(request):
     users = list(queryset)
     for user in users:
         user.solved_count = user.solved_count or 0
-        user.robo_rating = user.solved_count * 120
-        user.display_name = user.get_full_name() or user.username
         profile = getattr(user, 'profile', None)
+        user.robo_rating = profile.rating if profile else 1200
+        user.rating_tier, user.rating_color = rating_tier(user.robo_rating)
+        user.rating_class = rating_tier_class(user.robo_rating)
+        user.display_name = user.get_full_name() or user.username
         user.school_label = getattr(profile, 'school', None) or 'CyberLab jamoasi'
         user.activity_label = _format_activity_label(user.last_login or user.date_joined)
 
-    users.sort(key=lambda u: (-u.solved_count, -u.robo_rating, u.username.lower()))
+    users.sort(key=lambda u: (-u.robo_rating, -u.solved_count, u.username.lower()))
     for rank, user in enumerate(users, start=1):
         user.rank = rank
 
@@ -686,16 +689,27 @@ def user_profile(request, user_id):
     contest_score = (accepted.filter(contest__isnull=False).count() * 120) + (solved_count * 40)
     total_submissions = submissions.count()
 
-    leaderboard_users = User.objects.annotate(
+    leaderboard_users = User.objects.select_related('profile').annotate(
         solved_count=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
-    ).order_by('-solved_count', 'username')
+    )
+    leaderboard_users = sorted(
+        leaderboard_users,
+        key=lambda ranking_user: (
+            -(ranking_user.profile.rating if hasattr(ranking_user, 'profile') else 1200),
+            -ranking_user.solved_count,
+            ranking_user.username.casefold(),
+        ),
+    )
     rank = 1
     for idx, ranking_user in enumerate(leaderboard_users, start=1):
         if ranking_user.pk == user.pk:
             rank = idx
             break
 
-    rating = solved_count * 120 + contest_score
+    rating = profile_obj.rating
+    rating_title, rating_color = rating_tier(rating)
+    rating_class = rating_tier_class(rating)
+    rating_history = list(user.rating_changes.select_related('contest').order_by('created_at', 'pk'))
     display_name = user.get_full_name() or user.username
     school_label = getattr(profile_obj, 'school', None) or 'CyberLab jamoasi'
 
@@ -709,6 +723,11 @@ def user_profile(request, user_id):
         'total_submissions': total_submissions,
         'rank': rank,
         'rating': rating,
+        'rating_title': rating_title,
+        'rating_color': rating_color,
+        'rating_class': rating_class,
+        'rating_chart': rating_history_chart(rating_history),
+        'rating_history': rating_history,
         'solved_problems': solved_problems,
         'submission_history': submissions[:10],
         **statistics,
@@ -741,12 +760,22 @@ def profile(request):
     total_system_problems = Problem.objects.count() or 1
     solved_percentage = round((solved_problems / total_system_problems) * 100) if total_system_problems else 0
 
-    all_users = User.objects.annotate(
-        solved_count=Count('u_submissions', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
+    all_users = User.objects.select_related('profile').annotate(
+        solved_count=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True)
     )
-    sorted_users = sorted(all_users, key=lambda u: (-u.solved_count, u.username.lower()))
+    sorted_users = sorted(
+        all_users,
+        key=lambda user: (
+            -(user.profile.rating if hasattr(user, 'profile') else 1200),
+            -user.solved_count,
+            user.username.casefold(),
+        ),
+    )
     robo_rank = next((index for index, user in enumerate(sorted_users, start=1) if user.id == request.user.id), len(sorted_users))
-    robo_rating = solved_problems * 120
+    robo_rating = profile_obj.rating
+    rating_title, rating_color = rating_tier(robo_rating)
+    rating_class = rating_tier_class(robo_rating)
+    rating_history = list(request.user.rating_changes.select_related('contest').order_by('created_at', 'pk'))
 
     statistics = _profile_statistics(request.user)
 
@@ -761,6 +790,11 @@ def profile(request):
         'solved_percentage': solved_percentage,
         'robo_rank': robo_rank,
         'robo_rating': robo_rating,
+        'rating_title': rating_title,
+        'rating_color': rating_color,
+        'rating_class': rating_class,
+        'rating_chart': rating_history_chart(rating_history),
+        'rating_history': rating_history,
         'lang_matrix': statistics['language_stats'],
         'total_accepted': total_accepted,
         'total_errors': total_errors,

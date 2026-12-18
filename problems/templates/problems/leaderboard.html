@@ -306,6 +306,15 @@
         font-size: 0.8rem;
     }
 
+    .rating-tier { font-weight: 800; font-size: .78rem; letter-spacing: .03em; }
+    .rating-tier.newbie { color: #808080; }
+    .rating-tier.pupil { color: #008000; }
+    .rating-tier.specialist { color: #03a89e; }
+    .rating-tier.expert { color: #0000ff; }
+    .rating-tier.candidate-master { color: #aa00aa; }
+    .rating-tier.master, .rating-tier.international-master, .rating-tier.grandmaster { color: #ff8c00; }
+    .rating-tier.grandmaster { color: #ff4b4b; }
+
     .solved-pill,
     .rating-pill,
     .activity-pill {
@@ -529,6 +538,7 @@
                                             <div class="player-meta">
                                                 <span class="player-name">{{ user.display_name }}</span>
                                                 <span class="player-subtitle">{{ user.school_label }}</span>
+                                                <span class="rating-tier {{ user.rating_class }}">{{ user.rating_tier }}</span>
                                             </div>
                                         </div>
                                     </a>

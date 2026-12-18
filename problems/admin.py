@@ -6,8 +6,10 @@ from django.urls import path
 from .models import (
     Problem, ProblemTag, TestCase, Submission, Profile, Contest, CyberCourse,
     BlogPost, Algorithm, RoadmapStep,
+    RatingChange,
 )
 from .utils import handle_uploaded_test_zip
+from .ratings import calculate_contest_ratings
 
 # 1. TESTLARNI MASALA ICHIDA KO'RSATISH UCHUN KLASS
 class TestCaseInline(admin.TabularInline):
@@ -77,7 +79,7 @@ class SubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'phone_number', 'is_email_verified', 'is_phone_verified')
+    list_display = ('user', 'rating', 'phone_number', 'is_email_verified', 'is_phone_verified')
     list_filter = ('is_email_verified', 'is_phone_verified')
     search_fields = ('user__username', 'phone_number')
 
@@ -88,6 +90,37 @@ class ContestAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description') # Qidiruv oynasi
     list_filter = ('start_time', 'end_time') # O'ng tomondagi filtr
     filter_horizontal = ('problems',) # Masalalarni qulay gorizontal tanlash oynasi
+    actions = ('calculate_contest_ratings_action',)
+
+    @admin.action(description='Tugagan musobaqalar uchun Elo reytingini hisoblash')
+    def calculate_contest_ratings_action(self, request, queryset):
+        processed = skipped = 0
+        for contest in queryset:
+            result = calculate_contest_ratings(contest)
+            if result.skipped:
+                skipped += 1
+            else:
+                processed += 1
+        self.message_user(
+            request,
+            f'{processed} ta musobaqa hisoblandi; {skipped} ta musobaqa o‘tkazib yuborildi '
+            '(hali tugamagan, oldin hisoblangan yoki qatnashchi yetarli emas).',
+            level=messages.SUCCESS,
+        )
+
+
+@admin.register(RatingChange)
+class RatingChangeAdmin(admin.ModelAdmin):
+    list_display = ('user', 'contest', 'old_rating', 'new_rating', 'created_at')
+    list_filter = ('contest', 'created_at')
+    search_fields = ('user__username', 'contest__title')
+    readonly_fields = ('user', 'contest', 'old_rating', 'new_rating', 'created_at')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 # 6. REKLAMA VA KURSLARNI ADMIN PANELDA BOSHQARISH
 @admin.register(CyberCourse)

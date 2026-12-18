@@ -250,6 +250,17 @@
     .activity-legend { justify-content: flex-end; margin-top: 12px; }
     .analytics-list { display: grid; gap: 9px; }
     .analytics-row { display: flex; justify-content: space-between; gap: 14px; color: var(--cyberlab-neutral-700); }
+    .rating-tier { font-size: .82rem; font-weight: 800; }
+    .rating-tier.newbie { color: #808080; }
+    .rating-tier.pupil { color: #008000; }
+    .rating-tier.specialist { color: #03a89e; }
+    .rating-tier.expert { color: #0000ff; }
+    .rating-tier.candidate-master { color: #aa00aa; }
+    .rating-tier.master, .rating-tier.international-master { color: #ff8c00; }
+    .rating-tier.grandmaster { color: #ff4b4b; }
+    .rating-chart { width: 100%; height: auto; overflow: visible; }
+    .rating-chart polyline { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .rating-chart circle { fill: var(--accent-2); stroke: var(--surface-b); stroke-width: 2; }
 
     @media (max-width: 991.98px) {
         .profile-grid {
@@ -314,6 +325,17 @@
                     <strong><i class="fa-solid fa-chart-line icon red"></i>{{ contest_score }}</strong>
                 </div>
             </div>
+
+            <section class="panel glass-panel">
+                <div class="panel-header"><span><i class="fa-solid fa-chart-line"></i>Elo reytingi</span><strong>{{ rating }} · <span class="rating-tier {{ rating_class }}">{{ rating_title }}</span></strong></div>
+                {% if rating_chart %}
+                    <svg class="rating-chart" viewBox="0 0 720 180" role="img" aria-label="Elo reytingi tarixi">
+                        <polyline points="{% for point in rating_chart %}{{ point.x }},{{ point.y }} {% endfor %}" />
+                        {% for point in rating_chart %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.contest }} — {{ point.rating }} · {{ point.date|date:"d.m.Y" }}</title></circle>{% endfor %}
+                    </svg>
+                    <div class="analytics-list">{% for change in rating_history reversed %}<div class="analytics-row"><span>{{ change.contest.title }} · {{ change.created_at|date:"d.m.Y" }}</span><strong>{{ change.old_rating }} → {{ change.new_rating }}</strong></div>{% endfor %}</div>
+                {% else %}<p class="problem-empty">Tugagan musobaqalar bo‘yicha reyting tarixi hozircha yo‘q.</p>{% endif %}
+            </section>
 
             <div class="profile-analytics-grid">
                 <section class="panel glass-panel">
