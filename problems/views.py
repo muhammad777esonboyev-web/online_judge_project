@@ -18,6 +18,9 @@ from .models import (
 from .judge import run_code
 from .security import validate_uploaded_file, validate_profile_image, sanitize_rich_text
 import uuid
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+from django.db.models.functions import TruncDate
 
 
 AUTH_FAILURE_LIMIT = 5
@@ -42,6 +45,84 @@ def _record_auth_failure(request, namespace):
 
 def _reset_auth_failures(request, namespace):
     cache.delete(_auth_attempt_key(request, namespace))
+
+
+def _profile_statistics(user, now=None):
+    local_tz = ZoneInfo('Asia/Tashkent')
+    now = now or timezone.now()
+    local_now = timezone.localtime(now, local_tz)
+    today = local_now.date()
+    month_index = today.year * 12 + today.month - 1 - 11
+    calendar_start = date(month_index // 12, month_index % 12 + 1, 1)
+    calendar_end = today + timedelta(days=1)
+    start_datetime = timezone.make_aware(datetime.combine(calendar_start, time.min), local_tz)
+    end_datetime = timezone.make_aware(datetime.combine(calendar_end, time.min), local_tz)
+
+    difficulty_rows = Problem.objects.filter(
+        p_submissions__user=user,
+        p_submissions__status=Submission.Status.ACCEPTED,
+    ).values('difficulty').annotate(solved=Count('id', distinct=True))
+    difficulty_counts = {row['difficulty']: row['solved'] for row in difficulty_rows}
+    solved_total = sum(difficulty_counts.values())
+    total_problems = Problem.objects.count()
+    easy_count = difficulty_counts.get(Problem.Difficulty.EASY, 0)
+    medium_count = difficulty_counts.get(Problem.Difficulty.MEDIUM, 0)
+    hard_count = difficulty_counts.get(Problem.Difficulty.HARD, 0)
+    easy_end = easy_count * 100 / solved_total if solved_total else 0
+    medium_end = (easy_count + medium_count) * 100 / solved_total if solved_total else 0
+
+    user_submissions = Submission.objects.filter(user=user)
+    language_rows = list(user_submissions.values('language').annotate(
+        total=Count('id'),
+        accepted=Count('id', filter=Q(status=Submission.Status.ACCEPTED)),
+    ).order_by('-total', 'language'))
+    language_stats = [{
+        'name': row['language'] or 'NoName',
+        'total': row['total'],
+        'accepted': row['accepted'],
+        'errors': row['total'] - row['accepted'],
+    } for row in language_rows[:6]]
+
+    daily_rows = user_submissions.filter(
+        created_at__gte=start_datetime,
+        created_at__lt=end_datetime,
+    ).annotate(local_day=TruncDate('created_at', tzinfo=local_tz)).values('local_day').annotate(
+        total=Count('id'),
+    ).order_by('local_day')
+    daily_counts = {row['local_day']: row['total'] for row in daily_rows}
+    activity_days = []
+    longest_streak = current_streak = 0
+    day = calendar_start
+    while day < calendar_end:
+        count = daily_counts.get(day, 0)
+        current_streak = current_streak + 1 if count else 0
+        longest_streak = max(longest_streak, current_streak)
+        activity_days.append({
+            'date': day.isoformat(),
+            'count': count,
+            'level': 0 if count == 0 else min(4, 1 + (count - 1) // 3),
+        })
+        day += timedelta(days=1)
+
+    return {
+        'difficulty_stats': [
+            {'key': 'easy', 'label': 'Oson', 'count': easy_count, 'color': 'var(--accent)'},
+            {'key': 'medium', 'label': 'O‘rta', 'count': medium_count, 'color': 'var(--accent-2)'},
+            {'key': 'hard', 'label': 'Qiyin', 'count': hard_count, 'color': 'var(--cyberlab-cyan)'},
+        ],
+        'solved_total': solved_total,
+        'total_problems': total_problems,
+        'difficulty_chart': f'conic-gradient(var(--accent) 0% {easy_end:.2f}%, var(--accent-2) {easy_end:.2f}% {medium_end:.2f}%, var(--cyberlab-cyan) {medium_end:.2f}% 100%)' if solved_total else 'conic-gradient(var(--cyberlab-border) 0% 100%)',
+        'language_stats': language_stats,
+        'activity_days': activity_days,
+        'activity_offset': calendar_start.weekday(),
+        'activity_prefix': range(calendar_start.weekday()),
+        'activity_total': sum(day['count'] for day in activity_days),
+        'longest_streak': longest_streak,
+        'recent_attempts': user_submissions.select_related('problem').order_by('-created_at')[:10],
+        'calendar_start': calendar_start,
+        'calendar_end': today,
+    }
 
 
 def _normalize_submission_status(status_value):
@@ -596,11 +677,12 @@ def password_reset_done_view(request):
 def user_profile(request, user_id):
     user = get_object_or_404(User, pk=user_id)
     profile_obj, _ = Profile.objects.get_or_create(user=user)
+    statistics = _profile_statistics(user)
     submissions = Submission.objects.filter(user=user).select_related('problem', 'contest').order_by('-created_at')
     accepted = submissions.filter(status=Submission.Status.ACCEPTED)
     solved_problem_ids = list(accepted.values_list('problem_id', flat=True).distinct())
     solved_problems = Problem.objects.filter(id__in=solved_problem_ids).order_by('title')
-    solved_count = len(solved_problem_ids)
+    solved_count = statistics['solved_total']
     contest_score = (accepted.filter(contest__isnull=False).count() * 120) + (solved_count * 40)
     total_submissions = submissions.count()
 
@@ -629,6 +711,7 @@ def user_profile(request, user_id):
         'rating': rating,
         'solved_problems': solved_problems,
         'submission_history': submissions[:10],
+        **statistics,
     })
 
 
@@ -665,18 +748,7 @@ def profile(request):
     robo_rank = next((index for index, user in enumerate(sorted_users, start=1) if user.id == request.user.id), len(sorted_users))
     robo_rating = solved_problems * 120
 
-    lang_rows = []
-    for row in all_submissions.values('language').annotate(total=Count('id')).order_by('-total')[:6]:
-        lang_name = row['language'] or 'NoName'
-        total = row['total']
-        accepted = all_submissions.filter(language=lang_name, status=Submission.Status.ACCEPTED).count()
-        errors = all_submissions.filter(language=lang_name).exclude(status=Submission.Status.ACCEPTED).count()
-        lang_rows.append({
-            'name': lang_name,
-            'accepted': accepted,
-            'total': total,
-            'errors': errors,
-        })
+    statistics = _profile_statistics(request.user)
 
     total_accepted = accepted_submissions.count()
     total_errors = all_submissions.exclude(status=Submission.Status.ACCEPTED).count()
@@ -689,10 +761,11 @@ def profile(request):
         'solved_percentage': solved_percentage,
         'robo_rank': robo_rank,
         'robo_rating': robo_rating,
-        'lang_matrix': lang_rows,
+        'lang_matrix': statistics['language_stats'],
         'total_accepted': total_accepted,
         'total_errors': total_errors,
         'total_all_attempts': total_all_attempts,
+        **statistics,
     })
 
 def contest_list(request):

@@ -111,6 +111,30 @@
         gap: 24px;
     }
 
+    .profile-analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .difficulty-content { display: flex; align-items: center; gap: 24px; }
+    .difficulty-donut { width: 150px; height: 150px; flex: 0 0 150px; border-radius: 50%; display: grid; place-items: center; background: var(--difficulty-chart); }
+    .difficulty-donut::after { content: ''; width: 104px; height: 104px; border-radius: 50%; background: var(--surface-b); }
+    .difficulty-center { position: absolute; text-align: center; color: var(--cyberlab-text); }
+    .difficulty-ring { position: relative; display: grid; place-items: center; }
+    .difficulty-center strong { display: block; font-size: 1.5rem; }
+    .difficulty-center small { color: var(--cyberlab-neutral-500); }
+    .difficulty-legend { display: grid; gap: 10px; flex: 1; }
+    .difficulty-legend-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--cyberlab-neutral-700); }
+    .difficulty-label { display: inline-flex; align-items: center; gap: 8px; }
+    .difficulty-swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--swatch); }
+    .activity-calendar { display: grid; grid-template-columns: repeat(7, minmax(12px, 1fr)); gap: 4px; overflow-x: auto; }
+    .activity-day { min-width: 12px; aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--cyberlab-neutral-500) 13%, transparent); }
+    .activity-day[data-level="1"] { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+    .activity-day[data-level="2"] { background: color-mix(in srgb, var(--accent) 52%, transparent); }
+    .activity-day[data-level="3"] { background: color-mix(in srgb, var(--accent) 74%, transparent); }
+    .activity-day[data-level="4"] { background: var(--accent); }
+    .activity-summary, .activity-legend { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--cyberlab-neutral-500); font-size: .85rem; }
+    .activity-summary { margin: 0 0 14px; }
+    .activity-legend { justify-content: flex-end; margin-top: 12px; }
+    .analytics-list { display: grid; gap: 9px; }
+    .analytics-row { display: flex; justify-content: space-between; gap: 14px; color: var(--cyberlab-neutral-700); }
+
     .stats-row {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -359,6 +383,34 @@
                 </div>
             </div>
 
+            <div class="profile-analytics-grid">
+                <section class="panel glass-card">
+                    <div class="panel-header"><span><i class="fa-solid fa-chart-pie"></i>Qiyinchilik bo‘yicha yechimlar</span></div>
+                    <div class="difficulty-content">
+                        <div class="difficulty-ring"><div class="difficulty-donut" style="--difficulty-chart: {{ difficulty_chart }}"></div><div class="difficulty-center"><strong>{{ solved_total }}</strong><small>/ {{ total_problems }}</small></div></div>
+                        <div class="difficulty-legend">
+                            {% for item in difficulty_stats %}<div class="difficulty-legend-row"><span class="difficulty-label"><i class="difficulty-swatch" style="--swatch: {{ item.color }}"></i>{{ item.label }}</span><strong>{{ item.count }}</strong></div>{% endfor %}
+                        </div>
+                    </div>
+                </section>
+                <section class="panel glass-card">
+                    <div class="panel-header"><span><i class="fa-solid fa-code"></i>Tillar bo‘yicha statistika</span></div>
+                    <div class="analytics-list">
+                        {% for item in language_stats %}<div class="analytics-row"><span>{{ item.name }}</span><strong>{{ item.accepted }} / {{ item.total }}</strong></div>{% empty %}<div class="text-muted">Hozircha urinishlar yo‘q.</div>{% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel glass-card">
+                <div class="panel-header"><span><i class="fa-solid fa-calendar-days"></i>Kunlik faollik</span><strong>{{ activity_total }} ta urinish</strong></div>
+                <div class="activity-summary"><span>{{ calendar_start|date:"d.m.Y" }} — {{ calendar_end|date:"d.m.Y" }} · Toshkent vaqti</span><strong>Eng uzun seriya: {{ longest_streak }} kun</strong></div>
+                <div class="activity-calendar" aria-label="So‘nggi 12 oylik topshiriqlar faolligi">
+                    {% for offset in activity_prefix %}<span></span>{% endfor %}
+                    {% for day in activity_days %}<span class="activity-day" data-level="{{ day.level }}" title="{{ day.date }}: {{ day.count }} ta urinish"></span>{% endfor %}
+                </div>
+                <div class="activity-legend"><span>Kam</span><i class="activity-day" data-level="0"></i><i class="activity-day" data-level="1"></i><i class="activity-day" data-level="2"></i><i class="activity-day" data-level="3"></i><i class="activity-day" data-level="4"></i><span>Ko‘p</span></div>
+            </section>
+
             <div class="panel glass-card">
                 <div class="panel-header">
                     <span><i class="fa-solid fa-list-check"></i>Yechilgan masalalar</span>
@@ -368,6 +420,11 @@
                     <div class="progress-fill" style="width: {{ solved_percentage }}%;"></div>
                 </div>
                 <div class="panel-caption">Tizimdagi masalalarning {{ solved_percentage }}% qismi yechildi.</div>
+            </div>
+
+            <div class="panel glass-card">
+                <div class="panel-header"><span><i class="fa-solid fa-clock-rotate-left"></i>So‘nggi urinishlar</span><strong>{{ total_all_attempts }}</strong></div>
+                {% if recent_attempts %}<div class="submission-list">{% for sub in recent_attempts %}<div class="submission-item"><div><strong>{{ sub.problem.title }}</strong><br><small>{{ sub.created_at|date:"d.m.Y H:i" }} · {{ sub.language }}</small></div><span class="status-pill {% if sub.status == 'accepted' %}status-accepted{% else %}status-other{% endif %}">{{ sub.get_status_display }}</span></div>{% endfor %}</div>{% else %}<div class="problem-empty">Urinishlar mavjud emas.</div>{% endif %}
             </div>
 
             <div class="panel glass-card">
