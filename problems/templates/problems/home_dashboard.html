@@ -255,16 +255,20 @@
             if (!seasonTimer || !seasonTimerValue) return;
             let savedChoice = 'auto';
             try { savedChoice = localStorage.getItem('cyberlab-season-theme') || 'auto'; } catch (_error) { /* Storage can be disabled. */ }
-            const isAutomatic = (!seasonSelector || seasonSelector.value === 'auto') && savedChoice === 'auto';
+            const selectedChoice = seasonSelector ? seasonSelector.value : savedChoice;
+            const isAutomatic = selectedChoice === 'auto' && savedChoice === 'auto';
             seasonTimer.hidden = !isAutomatic;
             if (!isAutomatic) return;
 
-            const now = new Date();
-            const currentMonth = now.getMonth() + 1;
-            const nextBorder = seasonBorders.find((border) => border.month > currentMonth) || seasonBorders[0];
-            const year = now.getFullYear() + (nextBorder.month <= currentMonth ? 1 : 0);
-            const boundary = new Date(year, nextBorder.month - 1, 1);
-            seasonTimerValue.textContent = `${nextBorder.season} fasligacha ${formatCountdown(boundary.getTime() - now.getTime())}`;
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Tashkent', year: 'numeric', month: 'numeric', day: 'numeric',
+                hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23'
+            }).formatToParts(new Date());
+            const dateParts = Object.fromEntries(parts.filter((part) => part.type !== 'literal').map((part) => [part.type, Number(part.value)]));
+            const nextBorder = seasonBorders.find((border) => border.month > dateParts.month) || seasonBorders[0];
+            const year = dateParts.year + (nextBorder.month <= dateParts.month ? 1 : 0);
+            const target = new Date(`${year}-${String(nextBorder.month).padStart(2, '0')}-01T00:00:00+05:00`);
+            seasonTimerValue.textContent = `${nextBorder.season} fasligacha ${formatCountdown(target.getTime() - Date.now())}`;
         }
 
         updateContestCountdowns();

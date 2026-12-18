@@ -39,7 +39,7 @@
     {% load static %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&family=Space+Mono:wght@400;700&subset=latin,latin-ext&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="{% static 'img/cyberlab-favicon.svg' %}">
     <link rel="stylesheet" href="{% static 'css/cyberlab.css' %}">
     {% block extra_style %}{% endblock %}
@@ -70,8 +70,8 @@
                 <div class="topbar-actions">
                     <div class="language-picker" aria-label="Sayt tili">
                         <span class="language-active" aria-current="true">UZ</span>
-                        <span class="language-soon" aria-disabled="true" title="Tez orada">RU <small>Tez orada</small></span>
-                        <span class="language-soon" aria-disabled="true" title="Tez orada">EN <small>Tez orada</small></span>
+                        <span class="language-soon" aria-disabled="true" title="Tez orada">RU</span>
+                        <span class="language-soon" aria-disabled="true" title="Tez orada">EN</span>
                     </div>
                     {% if user.is_authenticated %}
                         <a class="account-action" href="{% url 'profile' %}" title="Profil: {{ user.username }}">

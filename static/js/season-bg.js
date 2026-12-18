@@ -19,7 +19,9 @@
     let lastFrame = 0;
 
     function seasonForDate(date = new Date()) {
-        const month = date.getMonth() + 1;
+        const month = Number(new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Tashkent', month: 'numeric'
+        }).format(date));
         if (month === 12 || month <= 2) return 'winter';
         if (month <= 5) return 'spring';
         if (month <= 8) return 'summer';
@@ -63,9 +65,9 @@
             spin: (Math.random() - 0.5) * 0.035,
             phase: Math.random() * Math.PI * 2,
             color: type === 'winter' ? `rgba(218,244,255,${0.22 + Math.random() * 0.5})`
-                : type === 'spring' ? (Math.random() > 0.5 ? 'rgba(255,190,218,0.66)' : 'rgba(255,245,250,0.72)')
-                    : type === 'autumn' ? ['#eab15d', '#d87938', '#bb4c37', '#e3ca70'][Math.floor(Math.random() * 4)]
-                        : 'rgba(255,218,120,0.65)',
+                : type === 'spring' ? (Math.random() > 0.5 ? 'rgba(244,114,182,0.66)' : 'rgba(134,239,172,0.72)')
+                    : type === 'autumn' ? ['#fb923c', '#ef4444', '#991b1b', '#fecaca'][Math.floor(Math.random() * 4)]
+                        : 'rgba(251,191,36,0.65)',
         };
     }
 
