@@ -23,11 +23,18 @@
             <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Masala nomi yoki teg bo'yicha qidirish">
         </div>
 
-        <select name="difficulty" class="select-box">
+        <select name="difficulty" class="select-box" aria-label="Qiyinlik bo‘yicha filtrlash">
             <option value="">Barcha qiyinchiliklar</option>
-            <option value="easy" {% if difficulty_filter == 'easy' %}selected{% endif %}>Oson</option>
-            <option value="medium" {% if difficulty_filter == 'medium' %}selected{% endif %}>O'rta</option>
-            <option value="hard" {% if difficulty_filter == 'hard' %}selected{% endif %}>Qiyin</option>
+            {% for value, label in difficulty_choices %}
+            <option value="{{ value }}" {% if difficulty_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="tag" class="select-box" aria-label="Teg bo‘yicha filtrlash">
+            <option value="">Barcha teglar</option>
+            {% for tag in available_tags %}
+            <option value="{{ tag.slug }}" {% if tag_filter == tag.slug %}selected{% endif %}>{{ tag.name }}</option>
+            {% endfor %}
         </select>
 
         <label class="filter-toggle">
@@ -48,8 +55,14 @@
             <a href="{% url 'problem_detail' problem.id %}" class="problem-title">{{ problem.title }}</a>
 
             <div class="meta-box">
+                <span class="difficulty-pill difficulty-{{ problem.difficulty }}">{{ problem.get_difficulty_display }}</span>
+                <span class="acceptance-rate"><i class="fa-solid fa-chart-simple"></i> {{ problem.acceptance_rate_display }}%</span>
+                <span class="solver-count"><i class="fa-solid fa-user-group"></i> {{ problem.solver_count|default:0 }} yechgan</span>
+                {% for tag in problem.tags.all %}
+                <span class="tag-pill">{{ tag.name }}</span>
+                {% empty %}
                 <span class="tag-pill">{{ problem.category_name|default:'Umumiy' }}</span>
-                <span class="solver-count"><i class="fa-solid fa-user-group"></i> ×{{ problem.solver_count|default:0 }}</span>
+                {% endfor %}
             </div>
 
             <div class="arrow"><i class="fa-solid fa-chevron-right"></i></div>

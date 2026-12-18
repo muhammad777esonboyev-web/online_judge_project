@@ -2,14 +2,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import User
-from django.db.models import Count, Q
+from django.db.models import BooleanField, Case, Count, Exists, ExpressionWrapper, F, FloatField, OuterRef, Q, Value, When
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from .forms import ContestTeamForm, EmailPasswordResetForm, UserRegisterForm
-from .models import Problem, Submission, Profile, Contest, ContestTeam, CyberCourse
+from .models import Problem, ProblemTag, Submission, Profile, Contest, ContestTeam, CyberCourse
 from .judge import run_code
 from .security import validate_uploaded_file
 
@@ -192,53 +192,59 @@ def user_list(request):
 def problem_list(request):
     search_query = (request.GET.get('q') or '').strip()
     difficulty_filter = (request.GET.get('difficulty') or '').strip().lower()
+    tag_filter = (request.GET.get('tag') or '').strip().lower()
     unsolved_only = request.GET.get('unsolved') == 'on'
 
     queryset = Problem.objects.annotate(
         solver_count=Count('p_submissions__user', filter=Q(p_submissions__status=Submission.Status.ACCEPTED), distinct=True),
         total_unique_attempts=Count('p_submissions', distinct=True),
         accepted_submission_count=Count('p_submissions', filter=Q(p_submissions__status=Submission.Status.ACCEPTED), distinct=True),
+        acceptance_rate=Case(
+            When(total_unique_attempts__gt=0, then=ExpressionWrapper(
+                100.0 * F('accepted_submission_count') / F('total_unique_attempts'),
+                output_field=FloatField(),
+            )),
+            default=Value(0.0),
+            output_field=FloatField(),
+        ),
     ).order_by('id')
     if search_query:
-        queryset = queryset.filter(Q(title__icontains=search_query) | Q(category_name__icontains=search_query))
+        queryset = queryset.filter(
+            Q(title__icontains=search_query) |
+            Q(category_name__icontains=search_query) |
+            Q(tags__name__icontains=search_query)
+        ).distinct()
+    if difficulty_filter in Problem.Difficulty.values:
+        queryset = queryset.filter(difficulty=difficulty_filter)
+    else:
+        difficulty_filter = ''
+    if tag_filter:
+        queryset = queryset.filter(tags__slug=tag_filter)
 
-    problems = []
-    for p in queryset:
+    if request.user.is_authenticated:
+        queryset = queryset.annotate(
+            solved_by_user=Exists(Submission.objects.filter(
+                problem_id=OuterRef('pk'), user=request.user, status=Submission.Status.ACCEPTED,
+            )),
+            attempted_by_user=Exists(Submission.objects.filter(
+                problem_id=OuterRef('pk'), user=request.user,
+            )),
+        )
+    else:
+        queryset = queryset.annotate(
+            solved_by_user=Value(False, output_field=BooleanField()),
+            attempted_by_user=Value(False, output_field=BooleanField()),
+        )
+    if unsolved_only and request.user.is_authenticated:
+        queryset = queryset.filter(solved_by_user=False)
+
+    problems = list(queryset.prefetch_related('tags'))
+    for p in problems:
         p.formatted_id = f"A{p.id:04d}"
-        solver_count = p.solver_count or 0
-        total_unique_attempts = p.total_unique_attempts or 0
-        acceptance_rate = int((p.accepted_submission_count / total_unique_attempts) * 100) if total_unique_attempts > 0 else 0
-        p.dynamic_difficulty = f"{acceptance_rate}%"
-        p.acceptance_rate = acceptance_rate
-        p.solver_count = solver_count
+        p.acceptance_rate_display = round(p.acceptance_rate or 0)
+        p.user_status = 'passed' if p.solved_by_user else ('failed' if p.attempted_by_user else None)
 
-        if acceptance_rate >= 70:
-            p.difficulty_label = 'Easy'
-            p.difficulty_tone = 'easy'
-        elif acceptance_rate >= 35:
-            p.difficulty_label = 'Medium'
-            p.difficulty_tone = 'medium'
-        else:
-            p.difficulty_label = 'Hard'
-            p.difficulty_tone = 'hard'
-
-        p.user_status = None
-        p.status_label = 'Unsolved'
-        if request.user.is_authenticated:
-            sub = Submission.objects.filter(user=request.user, problem=p)
-            if sub.filter(status=Submission.Status.ACCEPTED).exists():
-                p.user_status = 'passed'
-                p.status_label = 'Solved'
-            elif sub.exists():
-                p.user_status = 'failed'
-                p.status_label = 'Attempted'
-
-        if difficulty_filter and p.difficulty_tone != difficulty_filter:
-            continue
-        if unsolved_only and p.user_status is not None:
-            continue
-
-        problems.append(p)
+    available_tags = ProblemTag.objects.filter(problems__isnull=False).distinct().order_by('name')
 
     paginator = Paginator(problems, 10)
     page_number = request.GET.get('page')
@@ -248,6 +254,9 @@ def problem_list(request):
         'problems': page_obj,
         'search_query': search_query,
         'difficulty_filter': difficulty_filter,
+        'tag_filter': tag_filter,
+        'available_tags': available_tags,
+        'difficulty_choices': Problem.Difficulty.choices,
         'unsolved_only': 'on' if unsolved_only else '',
         'page_obj': page_obj,
         'paginator': paginator,

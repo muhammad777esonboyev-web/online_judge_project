@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path
 
-from .models import Problem, TestCase, Submission, Profile, Contest, CyberCourse
+from .models import Problem, ProblemTag, TestCase, Submission, Profile, Contest, CyberCourse
 from .utils import handle_uploaded_test_zip
 
 # 1. TESTLARNI MASALA ICHIDA KO'RSATISH UCHUN KLASS
@@ -14,9 +14,11 @@ class TestCaseInline(admin.TabularInline):
 # 2. MASALALARNI ADMIN PANELDA BOSHQARISH
 @admin.register(Problem)
 class ProblemAdmin(admin.ModelAdmin):
-    list_display = ('title', 'time_limit', 'memory_limit') # Ro'yxatda nimalar ko'rinsin
+    list_display = ('title', 'difficulty', 'time_limit', 'memory_limit') # Ro'yxatda nimalar ko'rinsin
     inlines = [TestCaseInline] # Masala ichida testlarni ko'rsatish
     search_fields = ('title',) # Qidiruv oynasi
+    list_filter = ('difficulty', 'tags')
+    filter_horizontal = ('tags',)
     change_form_template = 'admin/problems/problem/change_form.html'
 
     def get_urls(self):
@@ -55,6 +57,13 @@ class ProblemAdmin(admin.ModelAdmin):
             'title': f'{problem.title} uchun ZIP testlarni yuklash',
         }
         return render(request, 'admin/problems/problem/upload_zip.html', context)
+
+
+@admin.register(ProblemTag)
+class ProblemTagAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug')
+    search_fields = ('name', 'slug')
+    prepopulated_fields = {'slug': ('name',)}
 
 # 3. KOD URINISHLARINI ADMIN PANELDA BOSHQARISH
 @admin.register(Submission)

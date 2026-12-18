@@ -1,15 +1,46 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils.text import slugify
 from django.utils import timezone
 
 # 1. MASALALAR MODELI
+class ProblemTag(models.Model):
+    name = models.CharField(max_length=80, unique=True, verbose_name="Teg nomi")
+    slug = models.SlugField(max_length=100, unique=True, verbose_name="Slug")
+
+    class Meta:
+        ordering = ('name',)
+        verbose_name = "Masala tegi"
+        verbose_name_plural = "Masala teglari"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.name) or 'tag'
+            candidate = base_slug
+            suffix = 2
+            while ProblemTag.objects.exclude(pk=self.pk).filter(slug=candidate).exists():
+                candidate = f'{base_slug}-{suffix}'
+                suffix += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
 class Problem(models.Model):
+    class Difficulty(models.TextChoices):
+        EASY = 'easy', 'Oson'
+        MEDIUM = 'medium', 'O‘rta'
+        HARD = 'hard', 'Qiyin'
+
     title = models.CharField(max_length=255, verbose_name="Masala nomi")
     description = models.TextField(verbose_name="Masala sharti/Tavsifi")
     time_limit = models.IntegerField(default=1000, verbose_name="Vaqt cheklovi (ms)")
     memory_limit = models.IntegerField(default=64, verbose_name="Xotira cheklovi (MB)")
-    difficulty = models.CharField(max_length=50, default="23%", verbose_name="Qiyinchilik darajasi")
+    difficulty = models.CharField(max_length=10, choices=Difficulty.choices, default=Difficulty.MEDIUM, verbose_name="Qiyinchilik darajasi")
     category_name = models.CharField(max_length=100, default="Oson", verbose_name="Mavzu toifasi")
+    tags = models.ManyToManyField(ProblemTag, blank=True, related_name='problems', verbose_name="Teglar")
 
     def __str__(self):
         return self.title
