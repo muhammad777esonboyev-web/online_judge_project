@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}CyberLab | Qanday ishlaydi{% endblock %}
+
+{% block content %}
+<section class="content-card p-4 p-lg-5">
+    <div class="dashboard-eyebrow">Platforma qo‘llanmasi</div>
+    <h1 class="dashboard-section-heading">CyberLab qanday ishlaydi?</h1>
+    <div class="row g-4 mt-1">
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-icon"><i class="fa-solid fa-list-check"></i></span>
+                <h3>Masalani tanlang</h3>
+                <p>Masalalar bo‘limidan shartni o‘qing, formatlarni va chegaralarni tekshiring.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-icon"><i class="fa-solid fa-code"></i></span>
+                <h3>Yechimni yuboring</h3>
+                <p>Muharrirdan kod yozing, tilda mos tanlovni belgilang va yuboring.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="workflow-card h-100">
+                <span class="workflow-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <h3>Natijani kuzating</h3>
+                <p>Urinishlar va reyting sahifalarida o‘z natijalaringizni kuzating.</p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

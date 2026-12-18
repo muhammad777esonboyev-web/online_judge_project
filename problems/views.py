@@ -207,16 +207,29 @@ def home_dashboard(request):
 
 # 2. FOYDALANUVCHILAR
 def user_list(request):
+    search_query = (request.GET.get('q') or '').strip()
     users = User.objects.select_related('profile').annotate(
         solved=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True),
         total_attempts=Count('u_submissions', distinct=True),
-    ).order_by('-solved', 'username')
+    )
+    if search_query:
+        users = users.filter(
+            Q(username__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query)
+        )
+    users = users.order_by('-solved', 'username')
     for u in users:
-        u.robo_rating = (u.solved or 0) * 10
+        u.robo_rating = (u.solved or 0) * 120
         u.rank = 0
     for idx, u in enumerate(users, start=1):
         u.rank = idx
-    return render(request, 'problems/user_list.html', {'users': users})
+    active_users = list(User.objects.exclude(last_login__isnull=True).order_by('-last_login')[:8])
+    return render(request, 'problems/user_list.html', {
+        'users': users,
+        'active_users': active_users,
+        'search_query': search_query,
+    })
 
 # 3. MASALALAR
 def problem_list(request):
@@ -790,9 +803,20 @@ def contest_scoreboard(request, contest_id):
         'contestants': contest_data,
     })
 
-def notifications_view(request): return render(request, 'problems/stub_page.html', {'title': 'Bildirishnomalar'})
-def tests_view(request): return render(request, 'problems/tests_list.html', {'tests': Contest.objects.all()})
-def courses_view(request): return render(request, 'problems/courses_list.html', {'courses': CyberCourse.objects.filter(is_active=True)})
-def blogs_view(request): return render(request, 'problems/stub_page.html', {'title': 'Bloglar'})
-def how_to_use_view(request): return render(request, 'problems/stub_page.html', {'title': 'Yo\'riqnoma'})
-def team_view(request): return render(request, 'problems/stub_page.html', {'title': 'Jamoa'})
+def notifications_view(request):
+    return render(request, 'problems/stub_page.html', {'title': 'Bildirishnomalar', 'icon': 'fa-bell'})
+
+def tests_view(request):
+    return render(request, 'problems/stub_page.html', {'title': 'Testlar', 'icon': 'fa-list-check'})
+
+def courses_view(request):
+    return render(request, 'problems/courses_list.html', {'courses': CyberCourse.objects.filter(is_active=True).order_by('-created_at')})
+
+def blogs_view(request):
+    return render(request, 'problems/stub_page.html', {'title': 'Bloglar', 'icon': 'fa-newspaper'})
+
+def how_to_use_view(request):
+    return render(request, 'problems/how_to_use.html')
+
+def team_view(request):
+    return render(request, 'problems/team.html')
