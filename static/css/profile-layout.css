@@ -1,0 +1,137 @@
+/* Shared sizing and responsive layout for private and public profile pages. */
+.profile-page .profile-grid,
+.public-profile-page .profile-grid {
+    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.profile-page .profile-sidebar,
+.public-profile-page .profile-sidebar {
+    padding: 18px 16px;
+    min-width: 0;
+}
+
+.profile-page .profile-avatar-wrap,
+.public-profile-page .avatar-box {
+    width: 132px;
+    height: 132px;
+    border-radius: 22px;
+    margin-bottom: 14px;
+}
+
+.profile-page .avatar-fallback,
+.public-profile-page .avatar-fallback {
+    font-size: 3rem;
+}
+
+.profile-page .profile-meta { margin-top: 12px; }
+.profile-page .profile-name,
+.public-profile-page .profile-name { font-size: 1.5rem; overflow-wrap: anywhere; }
+.profile-page .profile-username,
+.public-profile-page .profile-username { margin-top: 5px; font-size: .9rem; overflow-wrap: anywhere; }
+.public-profile-page .profile-role { margin-top: 10px; padding: 6px 11px; font-size: .72rem; }
+
+.profile-page .profile-main,
+.public-profile-page .profile-main,
+.profile-page .profile-analytics-grid,
+.public-profile-page .profile-analytics-grid,
+.profile-page .panel,
+.public-profile-page .panel { min-width: 0; }
+
+.profile-page .profile-analytics-grid,
+.public-profile-page .profile-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-page .difficulty-content,
+.public-profile-page .difficulty-content { gap: 16px; }
+.profile-page .difficulty-ring,
+.public-profile-page .difficulty-ring { width: 180px; height: 180px; flex: 0 0 180px; max-width: 100%; }
+.profile-page .difficulty-donut,
+.public-profile-page .difficulty-donut { width: 180px; height: 180px; flex: 0 0 180px; }
+.profile-page .difficulty-donut::after,
+.public-profile-page .difficulty-donut::after { width: 124px; height: 124px; }
+.profile-page .difficulty-legend,
+.public-profile-page .difficulty-legend { min-width: 0; }
+.profile-page .analytics-list,
+.public-profile-page .analytics-list { max-width: 100%; max-height: 260px; overflow: auto; }
+.profile-page .rating-chart,
+.public-profile-page .rating-chart { display: block; width: 100%; max-width: 720px; max-height: 220px; }
+
+.activity-calendar-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+    padding: 2px 0 6px;
+}
+
+.activity-calendar-content { width: max-content; }
+.activity-months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 14px;
+    gap: 3px;
+    min-height: 18px;
+    margin-bottom: 5px;
+    color: var(--cyberlab-neutral-500);
+    font-size: .68rem;
+    line-height: 1;
+}
+.activity-month { grid-row: 1; white-space: nowrap; }
+.activity-calendar-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 14px);
+    grid-auto-columns: 14px;
+    gap: 3px;
+    width: max-content;
+}
+.activity-calendar-grid > .activity-day,
+.activity-legend .activity-day,
+.activity-day-spacer {
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    max-width: 14px;
+    border-radius: 3px;
+    flex: 0 0 14px;
+}
+.activity-day-spacer { visibility: hidden; }
+.activity-calendar-grid > .activity-day { cursor: default; }
+.activity-legend { gap: 6px; }
+.activity-legend .activity-day { display: inline-block; }
+
+@media (max-width: 991.98px) {
+    .profile-page .profile-grid,
+    .public-profile-page .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .profile-page .profile-sidebar,
+    .public-profile-page .profile-sidebar { width: 100%; }
+    .profile-page .profile-analytics-grid,
+    .public-profile-page .profile-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 639.98px) {
+    .profile-page .profile-grid,
+    .public-profile-page .profile-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .profile-page .stats-row,
+    .public-profile-page .stats-row,
+    .profile-page .profile-analytics-grid,
+    .public-profile-page .profile-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+    .profile-page .profile-main,
+    .public-profile-page .profile-main { gap: 14px; }
+    .profile-page .panel,
+    .public-profile-page .panel { padding: 18px 15px; }
+    .profile-page .difficulty-content,
+    .public-profile-page .difficulty-content { gap: 12px; }
+    .profile-page .difficulty-ring,
+    .public-profile-page .difficulty-ring,
+    .profile-page .difficulty-donut,
+    .public-profile-page .difficulty-donut { width: 160px; height: 160px; flex-basis: 160px; }
+    .profile-page .difficulty-donut::after,
+    .public-profile-page .difficulty-donut::after { width: 110px; height: 110px; }
+    .profile-page .lang-item { grid-template-columns: minmax(0, 1fr); }
+}

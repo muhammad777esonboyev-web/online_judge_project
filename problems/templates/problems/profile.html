@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}CyberLab | Profil{% endblock %}
 
@@ -343,6 +344,8 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{% static 'css/profile-layout.css' %}">
+<script src="{% static 'js/profile-activity.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -426,9 +429,14 @@
             <section class="panel glass-card">
                 <div class="panel-header"><span><i class="fa-solid fa-calendar-days"></i>Kunlik faollik</span><strong>{{ activity_total }} ta urinish</strong></div>
                 <div class="activity-summary"><span>{{ calendar_start|date:"d.m.Y" }} — {{ calendar_end|date:"d.m.Y" }} · Toshkent vaqti</span><strong>Eng uzun seriya: {{ longest_streak }} kun</strong></div>
-                <div class="activity-calendar" aria-label="So‘nggi 12 oylik topshiriqlar faolligi">
-                    {% for offset in activity_prefix %}<span></span>{% endfor %}
-                    {% for day in activity_days %}<span class="activity-day" data-level="{{ day.level }}" title="{{ day.date }}: {{ day.count }} ta urinish"></span>{% endfor %}
+                <div class="activity-calendar-scroll" aria-label="So‘nggi 12 oylik topshiriqlar faolligi">
+                    <div class="activity-calendar-content">
+                        <div class="activity-months" aria-hidden="true"></div>
+                        <div class="activity-calendar-grid">
+                            {% for offset in activity_prefix %}<span class="activity-day-spacer" aria-hidden="true"></span>{% endfor %}
+                            {% for day in activity_days %}<span class="activity-day" data-level="{{ day.level }}" data-activity-date="{{ day.date }}" data-activity-count="{{ day.count }}" title="{{ day.date }}: {{ day.count }} ta urinish"></span>{% endfor %}
+                        </div>
+                    </div>
                 </div>
                 <div class="activity-legend"><span>Kam</span><i class="activity-day" data-level="0"></i><i class="activity-day" data-level="1"></i><i class="activity-day" data-level="2"></i><i class="activity-day" data-level="3"></i><i class="activity-day" data-level="4"></i><span>Ko‘p</span></div>
             </section>
