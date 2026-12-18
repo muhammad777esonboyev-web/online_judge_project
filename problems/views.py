@@ -77,8 +77,17 @@ def _format_activity_label(last_active):
     return 'hozirda'
 
 
-def _get_contest_problem_results(contest, user):
-    submissions = Submission.objects.filter(contest=contest, user=user).order_by('created_at')
+def _get_problem_results(contest, user_ids=None, team=None):
+    submissions = Submission.objects.filter(
+        contest=contest,
+        created_at__gte=contest.start_time,
+        created_at__lte=contest.end_time,
+    )
+    if team is not None:
+        submissions = submissions.filter(contest_team=team)
+    else:
+        submissions = submissions.filter(user_id__in=user_ids, contest_team__isnull=True)
+    submissions = submissions.order_by('created_at', 'id')
     results = []
     total_solved = 0
     total_penalty = 0
@@ -88,20 +97,21 @@ def _get_contest_problem_results(contest, user):
         wrong_attempts = 0
         accepted_submission = None
         accepted_penalty = 0
+        solve_time = None
 
         for sub in problem_submissions:
             status_key = _normalize_submission_status(sub.status)
             if status_key == 'accepted':
                 accepted_submission = sub
                 break
-            if status_key not in {'pending', 'compile_error'}:
+            if status_key in {'wrong_answer', 'time_limit', 'memory_limit', 'runtime_error'}:
                 wrong_attempts += 1
 
         if accepted_submission is not None:
             total_solved += 1
             contest_start = contest.start_time
-            elapsed_minutes = int((accepted_submission.created_at - contest_start).total_seconds() // 60)
-            accepted_penalty = elapsed_minutes + (wrong_attempts * 20)
+            solve_time = max(0, int((accepted_submission.created_at - contest_start).total_seconds() // 60))
+            accepted_penalty = solve_time + (wrong_attempts * 20)
             total_penalty += accepted_penalty
             solved = True
         else:
@@ -112,6 +122,7 @@ def _get_contest_problem_results(contest, user):
             'solved': solved,
             'failed_attempts': wrong_attempts,
             'penalty': accepted_penalty,
+            'solve_time': solve_time,
         })
 
     return {
@@ -119,51 +130,53 @@ def _get_contest_problem_results(contest, user):
         'total_solved': total_solved,
         'total_penalty': total_penalty,
     }
+
+
+def _get_contest_problem_results(contest, user):
+    return _get_problem_results(contest, user_ids=[user.id])
 
 
 def _get_team_contest_problem_results(contest, team):
-    member_ids = list(team.members.values_list('id', flat=True))
-    submissions = Submission.objects.filter(contest=contest, user_id__in=member_ids).order_by('created_at')
-    results = []
-    total_solved = 0
-    total_penalty = 0
+    return _get_problem_results(contest, team=team)
 
-    for problem in contest.problems.all().order_by('id'):
-        problem_submissions = submissions.filter(problem=problem)
-        wrong_attempts = 0
-        accepted_submission = None
-        accepted_penalty = 0
 
-        for sub in problem_submissions:
-            status_key = _normalize_submission_status(sub.status)
-            if status_key == 'accepted':
-                accepted_submission = sub
-                break
-            if status_key not in {'pending', 'compile_error'}:
-                wrong_attempts += 1
-
-        if accepted_submission is not None:
-            total_solved += 1
-            contest_start = contest.start_time
-            elapsed_minutes = int((accepted_submission.created_at - contest_start).total_seconds() // 60)
-            accepted_penalty = elapsed_minutes + (wrong_attempts * 20)
-            total_penalty += accepted_penalty
-            solved = True
-        else:
-            solved = False
-
-        results.append({
-            'problem': problem,
-            'solved': solved,
-            'failed_attempts': wrong_attempts,
-            'penalty': accepted_penalty,
+def _get_contest_standings(contest):
+    teams = ContestTeam.objects.filter(contest=contest).prefetch_related('members').order_by('team_name')
+    team_rows = []
+    team_member_ids = set()
+    for team in teams:
+        members = list(team.members.all())
+        team_member_ids.update(member.id for member in members)
+        summary = _get_team_contest_problem_results(contest, team)
+        team_rows.append({
+            'team': team,
+            'is_team': True,
+            'display_name': team.team_name,
+            'members': members,
+            'problem_list': summary['results'],
+            'total_solved': summary['total_solved'],
+            'total_penalty': summary['total_penalty'],
         })
 
-    return {
-        'results': results,
-        'total_solved': total_solved,
-        'total_penalty': total_penalty,
-    }
+    individual_rows = []
+    participants = contest.participants.exclude(pk__in=team_member_ids).order_by('username')
+    for user in participants:
+        summary = _get_contest_problem_results(contest, user)
+        individual_rows.append({
+            'team': None,
+            'is_team': False,
+            'display_name': user.username,
+            'members': [user],
+            'problem_list': summary['results'],
+            'total_solved': summary['total_solved'],
+            'total_penalty': summary['total_penalty'],
+        })
+
+    contest_data = team_rows + individual_rows
+    contest_data.sort(key=lambda item: (-item['total_solved'], item['total_penalty'], item['display_name'].casefold()))
+    for index, item in enumerate(contest_data, start=1):
+        item['rank'] = index
+    return contest_data
 
 
 # 1. BOSH SAHIFA
@@ -629,7 +642,9 @@ def contest_list(request):
         'finished': 'ended',
     }.get(raw_status, 'all')
 
-    contests = Contest.objects.order_by('-start_time').select_related()
+    contests = Contest.objects.annotate(
+        participant_count=Count('participants', distinct=True),
+    ).order_by('-start_time')
     if query:
         contests = contests.filter(title__icontains=query)
 
@@ -637,10 +652,29 @@ def contest_list(request):
     for contest in contests:
         status_key = contest.computed_status
         if mapped_status == 'all' or status_key == mapped_status:
+            duration_seconds = max(0, int((contest.end_time - contest.start_time).total_seconds()))
+            contest.duration_hours, remainder = divmod(duration_seconds // 60, 60)
+            contest.duration_minutes = remainder
             filtered.append(contest)
+
+    section_labels = {
+        'upcoming': 'Upcoming · Kelgusi musobaqalar',
+        'active': 'Running · Davom etayotgan musobaqalar',
+        'ended': 'Past · Tugagan musobaqalar',
+    }
+    contest_sections = [
+        {
+            'status': status,
+            'title': section_labels[status],
+            'contests': [contest for contest in filtered if contest.computed_status == status],
+        }
+        for status in ('upcoming', 'active', 'ended')
+        if mapped_status == 'all' or mapped_status == status
+    ]
 
     return render(request, 'problems/contest_list.html', {
         'contests': filtered,
+        'contest_sections': contest_sections,
         'search_query': query,
         'active_tab': mapped_status,
         'status_filter': mapped_status,
@@ -656,22 +690,7 @@ def contest_detail(request, contest_id):
     submissions = Submission.objects.filter(contest=contest).select_related('user', 'problem', 'contest_team').order_by('-created_at')
     participants = contest.participants.all().order_by('username')
     is_registered = request.user.is_authenticated and contest.participants.filter(id=request.user.id).exists()
-    teams = ContestTeam.objects.filter(contest=contest).prefetch_related('members').order_by('team_name')
-    contest_data = []
-
-    for team in teams:
-        summary = _get_team_contest_problem_results(contest, team)
-        contest_data.append({
-            'team': team,
-            'problem_list': summary['results'],
-            'total_solved': summary['total_solved'],
-            'total_penalty': summary['total_penalty'],
-            'members': list(team.members.all()),
-        })
-
-    contest_data.sort(key=lambda item: (-item['total_solved'], item['total_penalty'], item['team'].team_name.lower()))
-    for index, item in enumerate(contest_data, start=1):
-        item['rank'] = index
+    contest_data = _get_contest_standings(contest)
 
     team_form = ContestTeamForm()
     user_team = None
@@ -745,22 +764,7 @@ def contest_scoreboard(request, contest_id):
     contest = get_object_or_404(Contest, id=contest_id)
     contest_status = contest.computed_status
     problems = contest.problems.all().order_by('id')
-    teams = ContestTeam.objects.filter(contest=contest).prefetch_related('members').order_by('team_name')
-    contest_data = []
-
-    for team in teams:
-        summary = _get_team_contest_problem_results(contest, team)
-        contest_data.append({
-            'team': team,
-            'problem_list': summary['results'],
-            'total_solved': summary['total_solved'],
-            'total_penalty': summary['total_penalty'],
-            'members': list(team.members.all()),
-        })
-
-    contest_data.sort(key=lambda item: (-item['total_solved'], item['total_penalty'], item['team'].team_name.lower()))
-    for index, item in enumerate(contest_data, start=1):
-        item['rank'] = index
+    contest_data = _get_contest_standings(contest)
 
     return render(request, 'problems/contest_scoreboard.html', {
         'contest': contest,

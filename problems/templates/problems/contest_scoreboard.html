@@ -103,7 +103,7 @@
             <thead>
                 <tr class="text-info">
                     <th width="7%" class="py-3">O'rin</th>
-                    <th width="20%" class="py-3 text-start">Jamoa</th>
+                    <th width="20%" class="py-3 text-start">Ishtirokchi / jamoa</th>
                     <th width="20%" class="py-3 text-start">Ishtirokchilar</th>
                     <th width="10%" class="py-3">Umumiy ball</th>
                     <th width="10%" class="py-3">Jarima</th>
@@ -134,7 +134,7 @@
                     </td>
                     
                     <td class="py-4 h5 fw-bold text-white text-start">
-                        <i class="fa-solid fa-users me-2 text-secondary small"></i>{{ c.team.team_name }}
+                        <i class="fa-solid {% if c.is_team %}fa-users{% else %}fa-user{% endif %} me-2 text-secondary small"></i>{{ c.display_name }}
                     </td>
                     
                     <td class="py-4 text-start text-white-50">
@@ -157,7 +157,7 @@
                                 {% else %}
                                     +
                                 {% endif %}
-                                <span class="jarima-daqiqa">{{ p_res.penalty }} m</span>
+                                <span class="jarima-daqiqa">{{ p_res.solve_time }} m</span>
                             </td>
                         {% elif p_res.failed_attempts > 0 %}
                             <td class="katak-muzlatilgan katak-xato">
@@ -172,9 +172,9 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="{{ problems|length|add:4 }}" class="text-center text-muted py-5">
+                    <td colspan="{{ problems|length|add:5 }}" class="text-center text-muted py-5">
                         <i class="fa-solid fa-chart-bar d-block fs-2 mb-3 text-secondary"></i>
-                        Hozircha hech qanday urinishlar hisoblanmadi.
+                        Hozircha ishtirokchilar yo‘q.
                     </td>
                 </tr>
                 {% endfor %}

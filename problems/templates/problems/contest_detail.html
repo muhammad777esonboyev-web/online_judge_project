@@ -211,7 +211,7 @@
                 <table class="table table-cyber w-100 m-0 text-center">
                     <thead>
                         <tr>
-                            <th width="8%">O'rin</th><th class="text-start">Jamoa</th><th class="text-start">Ishtirokchilar</th><th width="12%">Umumiy ball</th><th width="12%">Jarima</th>
+                            <th width="8%">O'rin</th><th class="text-start">Ishtirokchi / jamoa</th><th class="text-start">A'zolar</th><th width="12%">Yechilgan</th><th width="12%">Jarima</th>
                             {% for p in problems %}
                             <th>{% if forloop.counter == 1 %}A{% elif forloop.counter == 2 %}B{% elif forloop.counter == 3 %}C{% elif forloop.counter == 4 %}D{% elif forloop.counter == 5 %}E{% else %}{{ forloop.counter }}{% endif %}</th>
                             {% endfor %}
@@ -221,12 +221,12 @@
                         {% for c in contestants %}
                         <tr>
                             <td class="fw-bold">#{{ c.rank }}</td>
-                            <td class="text-start fw-bold text-white"><i class="fa-solid fa-users me-2 text-secondary"></i>{{ c.team.team_name }}</td>
+                            <td class="text-start fw-bold text-white"><i class="fa-solid {% if c.is_team %}fa-users{% else %}fa-user{% endif %} me-2 text-secondary"></i>{{ c.display_name }}</td>
                             <td class="text-start text-slate-300">{% for member in c.members %}{{ member.username }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
                             <td><span class="badge bg-info text-dark px-3 py-1 rounded-pill fw-bold">{{ c.total_solved }}</span></td>
                             <td class="text-white-50">{{ c.total_penalty }}</td>
                             {% for p_res in c.problem_list %}
-                                {% if p_res.solved %}<td class="katak-muzlatilgan katak-togri">{% if p_res.failed_attempts > 0 %}+{{ p_res.failed_attempts }}{% else %}+{% endif %}</td>
+                                {% if p_res.solved %}<td class="katak-muzlatilgan katak-togri">{% if p_res.failed_attempts > 0 %}+{{ p_res.failed_attempts }}{% else %}+{% endif %}<span class="jarima-daqiqa">{{ p_res.solve_time }} m</span></td>
                                 {% elif p_res.failed_attempts > 0 %}<td class="katak-muzlatilgan katak-xato">-{{ p_res.failed_attempts }}</td>
                                 {% else %}<td class="katak-bosh">.</td>{% endif %}
                             {% endfor %}

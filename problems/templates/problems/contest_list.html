@@ -151,60 +151,46 @@
         </a>
     </div>
     
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th width="5%">#</th>
-                    <th width="45%">Musobaqa nomi</th>
-                    <th width="20%">Boshlanish vaqti</th>
-                    <th width="15%">Holati</th>
-                    <th width="15%" class="text-end">Harakat</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for contest in contests %}
-                <tr>
-                    <td class="text-muted fw-bold">#{{ forloop.counter }}</td>
-                    <td>
-                        <a href="{% url 'contest_detail' contest.id %}" class="contest-title">{{ contest.title }}</a>
-                    </td>
-                    <td class="text-white-50 small">{{ contest.start_time|date:"d.m.Y H:i" }}</td>
-                    <td>
-                        {% if contest.computed_status == 'upcoming' %}
-                            <span class="status-badge status-pending"><i class="fa-solid fa-clock"></i>Kelgusi musobaqalar</span>
-                        {% elif contest.computed_status == 'ended' %}
-                            <span class="status-badge status-finished"><i class="fa-solid fa-circle-stop"></i>Tugagan</span>
-                        {% else %}
-                            <span class="status-badge status-active"><i class="fa-solid fa-circle-play"></i>Davom etmoqda</span>
-                        {% endif %}
-                    </td>
-                    <td class="text-end">
-                        <a href="{% url 'contest_detail' contest.id %}" class="btn btn-enter">
-                            KIRISH <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="text-center py-5">
-                        <div class="d-inline-block px-4 py-3 rounded-4 border border-secondary text-muted" style="background: rgba(15, 23, 42, 0.7);">
-                            <i class="fa-solid fa-folder-open d-block fs-3 mb-2 text-secondary"></i>
-                            {% if active_tab == 'upcoming' %}
-                                Hozircha kutilayotgan musobaqalar mavjud emas.
-                            {% elif active_tab == 'active' %}
-                                Hozircha davom etayotgan musobaqalar mavjud emas.
-                            {% elif active_tab == 'ended' %}
-                                Hozircha tugagan musobaqalar mavjud emas.
-                            {% else %}
-                                Mos keladigan musobaqalar topilmadi.
-                            {% endif %}
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    {% for section in contest_sections %}
+    <section class="mb-5 contest-section" data-status="{{ section.status }}">
+        <h3 class="h5 fw-bold text-info mb-3">{{ section.title }}</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th width="5%">#</th>
+                        <th width="30%">Musobaqa nomi</th>
+                        <th width="18%">Boshlanish vaqti</th>
+                        <th width="14%">Ishtirokchilar</th>
+                        <th width="14%">Davomiyligi</th>
+                        <th width="14%" class="text-end">Harakat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contest in section.contests %}
+                    <tr>
+                        <td class="text-muted fw-bold">#{{ forloop.counter }}</td>
+                        <td><a href="{% url 'contest_detail' contest.id %}" class="contest-title">{{ contest.title }}</a></td>
+                        <td class="text-white-50 small">{{ contest.start_time|date:"d.m.Y H:i" }}</td>
+                        <td class="text-white-50">{{ contest.participant_count }}</td>
+                        <td class="text-white-50">
+                            {% if contest.duration_hours %}{{ contest.duration_hours }} soat{% endif %}
+                            {% if contest.duration_minutes %} {{ contest.duration_minutes }} daq.{% endif %}
+                            {% if not contest.duration_hours and not contest.duration_minutes %}1 daqiqadan kam{% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'contest_detail' contest.id %}" class="btn btn-enter">KIRISH <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Bu bo‘limda musobaqa yo‘q.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% empty %}
+    <div class="text-center py-5 text-muted">Mos keladigan musobaqalar topilmadi.</div>
+    {% endfor %}
 </div>
 {% endblock %}
