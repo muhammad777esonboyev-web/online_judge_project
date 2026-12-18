@@ -181,11 +181,28 @@ def _get_contest_standings(contest):
 
 # 1. BOSH SAHIFA
 def home_dashboard(request):
+    now = timezone.now()
+    top_users = list(User.objects.annotate(
+        solved_count=Count(
+            'u_submissions__problem',
+            filter=Q(u_submissions__status=Submission.Status.ACCEPTED),
+            distinct=True,
+        ),
+    ))
+    for user in top_users:
+        user.solved_count = user.solved_count or 0
+        user.robo_rating = user.solved_count * 120
+        user.display_name = user.get_full_name() or user.username
+    top_users.sort(key=lambda user: (-user.solved_count, -user.robo_rating, user.username.lower()))
+
     return render(request, 'problems/home_dashboard.html', {
         'total_users': User.objects.count(),
         'total_problems': Problem.objects.count(),
         'total_submissions': Submission.objects.count(),
-        'recent_contests': Contest.objects.order_by('-start_time')[:3],
+        'accepted_submissions': Submission.objects.filter(status=Submission.Status.ACCEPTED).count(),
+        'upcoming_contests': Contest.objects.filter(start_time__gt=now).order_by('start_time')[:5],
+        'active_contest': Contest.objects.filter(start_time__lte=now, end_time__gte=now).order_by('end_time').first(),
+        'top_users': top_users[:5],
     })
 
 # 2. FOYDALANUVCHILAR

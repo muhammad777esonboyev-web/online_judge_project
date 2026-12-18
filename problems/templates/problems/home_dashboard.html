@@ -11,13 +11,18 @@
         <div class="col-lg-7">
             <div class="dashboard-welcome">
                 <div class="dashboard-eyebrow">Yangi avlod online judge</div>
-                <h1 class="dashboard-title"><span>CYBERLAB</span></h1>
+                <h1 class="dashboard-title"><span>Masala yech, fikringni charxla</span></h1>
                 <p class="dashboard-copy m-0">
-                    Algoritmik fikrlashni charxlang. Masalalarni yeching, kodni sinovdan o'tkazing va musobaqalarda qatnashing.
+                    Algoritmik mahoratingizni haqiqiy masalalarda sinang, yechimlaringizni avtomatik tekshiring va musobaqalarda o‘z kuchingizni ko‘rsating.
                 </p>
                 <div class="dashboard-actions">
-                    <a href="{% url 'problem_list' %}" class="dashboard-action dashboard-action-primary"><i class="fa-solid fa-code"></i> Masalalarni ko'rish</a>
+                    <a href="{% url 'problem_list' %}" class="dashboard-action dashboard-action-primary"><i class="fa-solid fa-code"></i> Masalalarni boshlash</a>
                     <a href="{% url 'contest_list' %}" class="dashboard-action"><i class="fa-solid fa-trophy"></i> Musobaqalar</a>
+                </div>
+                <div class="season-countdown" data-season-countdown hidden aria-live="polite">
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                    <span>Fasl almashishigacha</span>
+                    <strong data-season-countdown-value></strong>
                 </div>
             </div>
         </div>
@@ -63,139 +68,212 @@
     </div>
 </section>
 
-<section class="dashboard-stats row g-3 g-lg-4 mb-4" aria-label="Platforma statistikasi">
-    <div class="col-6 col-lg-4">
+<section class="dashboard-stats row g-3 g-lg-4 mb-5" aria-label="Platforma statistikasi">
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
+            <div><div class="dashboard-stat-label">Foydalanuvchilar</div><div class="dashboard-stat-number">{{ total_users }}</div></div>
+            <span class="dashboard-stat-icon"><i class="fa-solid fa-users"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
         <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
             <div><div class="dashboard-stat-label">Masalalar</div><div class="dashboard-stat-number">{{ total_problems }}</div></div>
             <span class="dashboard-stat-icon"><i class="fa-solid fa-code"></i></span>
         </div>
     </div>
-    <div class="col-6 col-lg-4">
-        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
-            <div><div class="dashboard-stat-label">Dasturchilar</div><div class="dashboard-stat-number">{{ total_users }}</div></div>
-            <span class="dashboard-stat-icon"><i class="fa-solid fa-users"></i></span>
-        </div>
-    </div>
-    <div class="col-12 col-lg-4">
+    <div class="col-6 col-xl-3">
         <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
             <div><div class="dashboard-stat-label">Jami urinishlar</div><div class="dashboard-stat-number">{{ total_submissions }}</div></div>
             <span class="dashboard-stat-icon"><i class="fa-solid fa-paper-plane"></i></span>
         </div>
     </div>
-</section>
-
-<section class="workflow-section mb-5" aria-labelledby="workflow-title">
-    <div class="mb-4">
-        <div class="dashboard-eyebrow mb-2">Oddiy jarayon</div>
-        <h2 id="workflow-title" class="dashboard-section-heading mb-0">Qanday ishlaydi?</h2>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <article class="workflow-card h-100">
-                <span class="workflow-number">01</span>
-                <span class="workflow-icon"><i class="fa-solid fa-list-check"></i></span>
-                <h3>Masala tanla</h3>
-                <p>Masalalar ro'yxatidan o'zingizga mos topshiriqni oching.</p>
-            </article>
-        </div>
-        <div class="col-md-4">
-            <article class="workflow-card h-100">
-                <span class="workflow-number">02</span>
-                <span class="workflow-icon"><i class="fa-solid fa-pen-to-square"></i></span>
-                <h3>Kod yoz</h3>
-                <p>Python yoki C++ tanlab, yechimingizni muharrirda tayyorlang.</p>
-            </article>
-        </div>
-        <div class="col-md-4">
-            <article class="workflow-card h-100">
-                <span class="workflow-number">03</span>
-                <span class="workflow-icon"><i class="fa-solid fa-square-poll-vertical"></i></span>
-                <h3>Natijani ol</h3>
-                <p>Yechimni yuboring va tekshiruv natijasini ko'ring.</p>
-            </article>
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat d-flex align-items-center justify-content-between gap-2">
+            <div><div class="dashboard-stat-label">Qabul qilingan</div><div class="dashboard-stat-number">{{ accepted_submissions }}</div></div>
+            <span class="dashboard-stat-icon"><i class="fa-solid fa-circle-check"></i></span>
         </div>
     </div>
 </section>
 
-<section class="mb-5">
+<section class="mb-5" aria-labelledby="quick-links-title">
     <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
         <div>
-            <div class="dashboard-eyebrow mb-2">Platforma imkoniyatlari</div>
-            <h2 class="dashboard-section-heading mb-0">O'rganing, yeching, o'sing</h2>
+            <div class="dashboard-eyebrow mb-2">Tezkor kirish</div>
+            <h2 id="quick-links-title" class="dashboard-section-heading mb-0">Kerakli bo‘limni tanlang</h2>
         </div>
     </div>
     <div class="row g-3 g-lg-4">
         <div class="col-md-6 col-xl-3">
-            <a href="{% url 'how_to_use' %}" class="cyber-service-card">
-                <div class="cyber-icon-box"><i class="fa-solid fa-circle-info"></i></div>
-                <h4 class="fw-bold mb-2">Tizimda ishlash</h4>
-                <p class="text-white-50 small m-0">CyberLab, Monaco muharriri va avtomatik hakamlik tizimidan foydalanish bo'yicha qo'llanma.</p>
-            </a>
-        </div>
-
-        <div class="col-md-6 col-xl-3">
             <a href="{% url 'problem_list' %}" class="cyber-service-card">
                 <div class="cyber-icon-box"><i class="fa-solid fa-code"></i></div>
                 <h4 class="fw-bold mb-2">Masalalar</h4>
-                <p class="text-white-50 small m-0">Turli qiyinchilikdagi algoritmlar va testlar bilan bilimingizni amalda sinang.</p>
+                <p class="text-white-50 small m-0">Masalalarni tanlang, kod yozing va yechimingizni tekshirtiring.</p>
             </a>
         </div>
-
         <div class="col-md-6 col-xl-3">
             <a href="{% url 'contest_list' %}" class="cyber-service-card">
                 <div class="cyber-icon-box"><i class="fa-solid fa-trophy"></i></div>
-                <h4 class="fw-bold mb-2">Olimpiadalar</h4>
-                <p class="text-white-50 small m-0">Vaqt bilan bellashing, yechimlaringizni yuboring va peshqadamlar qatoriga chiqing.</p>
+                <h4 class="fw-bold mb-2">Musobaqalar</h4>
+                <p class="text-white-50 small m-0">Kelgusi va davom etayotgan musobaqalarni ko‘ring.</p>
             </a>
         </div>
-
         <div class="col-md-6 col-xl-3">
             <a href="{% url 'leaderboard' %}" class="cyber-service-card">
                 <div class="cyber-icon-box"><i class="fa-solid fa-ranking-star"></i></div>
-                <h4 class="fw-bold mb-2">Foydalanuvchilar</h4>
-                <p class="text-white-50 small m-0">CyberLab dasturchilari natijalari bilan tanishing va o'z o'rningizni kuzating.</p>
+                <h4 class="fw-bold mb-2">Reyting</h4>
+                <p class="text-white-50 small m-0">Ishtirokchilar natijalari va o‘rinlarini kuzating.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a href="{% url 'courses_list' %}" class="cyber-service-card">
+                <div class="cyber-icon-box"><i class="fa-solid fa-book-open"></i></div>
+                <h4 class="fw-bold mb-2">Kurslar</h4>
+                <p class="text-white-50 small m-0">Platformadagi mavjud kurslar bilan tanishing.</p>
             </a>
         </div>
     </div>
 </section>
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <span class="dashboard-stat-icon"><i class="fa-solid fa-bullhorn"></i></span>
+{% if active_contest %}
+<section class="live-contest-banner mb-5" aria-label="Davom etayotgan musobaqa">
+    <span class="live-contest-badge"><span aria-hidden="true"></span> Hozir ketmoqda</span>
     <div>
-        <div class="dashboard-eyebrow mb-1">Yangiliklardan xabardor bo'ling</div>
-        <h2 class="dashboard-section-heading mb-0">So'nggi musobaqalar</h2>
+        <h2>{{ active_contest.title }}</h2>
+        <p>{{ active_contest.description|truncatewords:20 }}</p>
     </div>
-</div>
-<div class="row g-4">
-    {% for contest in recent_contests %}
-    <div class="col-md-4">
-        <div class="card banner-card h-100 p-4 d-flex flex-column justify-content-between">
-            <div>
-                <div class="mb-3">
-                    {% if contest.computed_status == 'active' %}
-                        <span class="banner-status bg-success text-white">O'tkazilmoqda</span>
-                    {% elif contest.computed_status == 'ended' %}
-                        <span class="banner-status bg-secondary text-white">Tugagan</span>
-                    {% else %}
-                        <span class="banner-status bg-warning text-dark">Kutilmoqda</span>
-                    {% endif %}
-                </div>
-                <h5 class="fw-bold text-white mb-2">{{ contest.title }}</h5>
-                <p class="text-white-50 small mb-4">{{ contest.description|truncatewords:15 }}</p>
-            </div>
-            <div>
-                <div class="text-muted small mb-3"><i class="fa-solid fa-calendar-days me-1"></i> {{ contest.start_time|date:"d.m.Y H:i" }}</div>
-                <a href="{% url 'contest_detail' contest.id %}" class="btn btn-outline-info btn-sm rounded-pill px-4 w-100 fw-bold">Batafsil ko'rish</a>
+    <a href="{% url 'contest_detail' active_contest.id %}" class="dashboard-action">Musobaqaga o‘tish <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+</section>
+{% endif %}
+
+<section class="mb-5" aria-labelledby="upcoming-contests-title">
+    <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <div>
+            <div class="dashboard-eyebrow mb-2">Taqvim</div>
+            <h2 id="upcoming-contests-title" class="dashboard-section-heading mb-0">Yaqin musobaqalar</h2>
+        </div>
+        <a class="dashboard-section-link" href="{% url 'contest_list' %}">Barcha musobaqalar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+        {% for contest in upcoming_contests %}
+        <div class="col-md-6 col-xl-4">
+            <article class="contest-preview-card h-100">
+                <div class="contest-preview-topline"><span class="contest-upcoming-badge">Kutilmoqda</span><i class="fa-solid fa-trophy" aria-hidden="true"></i></div>
+                <h3>{{ contest.title }}</h3>
+                <p>{{ contest.description|truncatewords:18 }}</p>
+                <time class="contest-start-time" datetime="{{ contest.start_time|date:'c' }}">{{ contest.start_time|date:"d.m.Y H:i" }} (Toshkent)</time>
+                <div class="contest-countdown" data-countdown="{{ contest.start_time|date:'c' }}" aria-live="off">Boshlanishigacha hisoblanmoqda…</div>
+                <a href="{% url 'contest_detail' contest.id %}" class="contest-preview-link">Batafsil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </article>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="dashboard-empty-state">
+                <span class="dashboard-empty-icon"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>
+                <h3>Hozircha rejalashtirilgan musobaqa yo‘q</h3>
+                <p>Yangi musobaqa e’lon qilinganda shu yerda ko‘rinadi.</p>
             </div>
         </div>
+        {% endfor %}
     </div>
-    {% empty %}
-    <div class="col-12">
-        <div class="content-card text-center py-5 text-muted">
-            <i class="fa-solid fa-newspaper d-block fs-2 mb-2 text-secondary"></i>
-            Hozircha faol e'lonlar yoki musobaqalar mavjud emas.
+</section>
+
+<section class="mb-4" aria-labelledby="top-participants-title">
+    <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <div>
+            <div class="dashboard-eyebrow mb-2">Peshqadamlar</div>
+            <h2 id="top-participants-title" class="dashboard-section-heading mb-0">Eng kuchli ishtirokchilar</h2>
         </div>
+        <a class="dashboard-section-link" href="{% url 'leaderboard' %}">To‘liq reyting <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
-    {% endfor %}
-</div>
+    {% if top_users %}
+    <div class="top-participants-list">
+        {% for participant in top_users %}
+        <a class="top-participant-row" href="{% url 'user_profile' participant.id %}">
+            <span class="top-participant-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="top-participant-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+            <span class="top-participant-name">{{ participant.display_name }}</span>
+            <span class="top-participant-solved">{{ participant.solved_count }} masala</span>
+            <span class="top-participant-rating">{{ participant.robo_rating }} <small>reyting</small></span>
+            <i class="fa-solid fa-arrow-right top-participant-arrow" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dashboard-empty-state">
+        <span class="dashboard-empty-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+        <h3>Hali ishtirokchilar yo‘q</h3>
+        <p>Foydalanuvchilar qo‘shilgach, reyting shu yerda ko‘rinadi.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+    (() => {
+        const timezone = 'Asia/Tashkent';
+        const dateFormatter = new Intl.DateTimeFormat('uz-UZ', {
+            timeZone: timezone, day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        });
+        const countdowns = [...document.querySelectorAll('[data-countdown]')];
+
+        function formatCountdown(milliseconds) {
+            const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const remainingSeconds = seconds % 60;
+            return `${days} kun ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        }
+
+        function updateContestCountdowns() {
+            const now = Date.now();
+            countdowns.forEach((element) => {
+                const start = new Date(element.dataset.countdown);
+                element.textContent = start.getTime() <= now
+                    ? 'Boshlanish vaqti yetdi'
+                    : `Boshlanishigacha ${formatCountdown(start.getTime() - now)}`;
+            });
+            document.querySelectorAll('.contest-start-time').forEach((element) => {
+                const start = new Date(element.dateTime);
+                if (!Number.isNaN(start.getTime())) element.textContent = `${dateFormatter.format(start)} (Toshkent)`;
+            });
+        }
+
+        const seasonTimer = document.querySelector('[data-season-countdown]');
+        const seasonTimerValue = document.querySelector('[data-season-countdown-value]');
+        const seasonSelector = document.getElementById('seasonSelector');
+        const seasonBorders = [
+            { month: 3, season: 'bahor' },
+            { month: 6, season: 'yoz' },
+            { month: 9, season: 'kuz' },
+            { month: 12, season: 'qish' },
+        ];
+
+        function updateSeasonCountdown() {
+            if (!seasonTimer || !seasonTimerValue) return;
+            let savedChoice = 'auto';
+            try { savedChoice = localStorage.getItem('cyberlab-season-theme') || 'auto'; } catch (_error) { /* Storage can be disabled. */ }
+            const isAutomatic = (!seasonSelector || seasonSelector.value === 'auto') && savedChoice === 'auto';
+            seasonTimer.hidden = !isAutomatic;
+            if (!isAutomatic) return;
+
+            const now = new Date();
+            const currentMonth = now.getMonth() + 1;
+            const nextBorder = seasonBorders.find((border) => border.month > currentMonth) || seasonBorders[0];
+            const year = now.getFullYear() + (nextBorder.month <= currentMonth ? 1 : 0);
+            const boundary = new Date(year, nextBorder.month - 1, 1);
+            seasonTimerValue.textContent = `${nextBorder.season} fasligacha ${formatCountdown(boundary.getTime() - now.getTime())}`;
+        }
+
+        updateContestCountdowns();
+        updateSeasonCountdown();
+        window.setInterval(() => {
+            updateContestCountdowns();
+            updateSeasonCountdown();
+        }, 1000);
+        if (seasonSelector) seasonSelector.addEventListener('change', updateSeasonCountdown);
+    })();
+</script>
 {% endblock %}
