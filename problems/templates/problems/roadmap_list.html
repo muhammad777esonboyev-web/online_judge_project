@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}CyberLab | Yo‘l xaritasi{% endblock %}
+{% block content %}
+<section class="mb-4"><div class="dashboard-eyebrow">O‘quv yo‘li</div><h1 class="dashboard-section-heading">Yo‘l xaritasi</h1></section>
+<div class="row g-3">
+{% for step in steps %}
+    <div class="col-md-6"><article class="workflow-card h-100"><span class="workflow-number">{{ step.order|stringformat:"02d" }}</span><h3>{{ step.title }}</h3><p>{{ step.description }}</p></article></div>
+{% empty %}
+    <div class="col-12"><div class="dashboard-empty-state"><h3>Hozircha yo‘l xaritasi bosqichlari yo‘q</h3></div></div>
+{% endfor %}
+</div>
+{% endblock %}

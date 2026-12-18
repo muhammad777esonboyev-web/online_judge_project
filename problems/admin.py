@@ -3,7 +3,10 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path
 
-from .models import Problem, ProblemTag, TestCase, Submission, Profile, Contest, CyberCourse
+from .models import (
+    Problem, ProblemTag, TestCase, Submission, Profile, Contest, CyberCourse,
+    BlogPost, Algorithm, RoadmapStep,
+)
 from .utils import handle_uploaded_test_zip
 
 # 1. TESTLARNI MASALA ICHIDA KO'RSATISH UCHUN KLASS
@@ -93,6 +96,30 @@ class CyberCourseAdmin(admin.ModelAdmin):
     list_filter = ('is_active', 'created_at') # O'ng tomondagi tezkor filtrlar
     search_fields = ('title', 'description') # Nom va tavsif bo'yicha qidiruv oynasi
     list_editable = ('is_active', 'price') # Ro'yxatning o'zidan turib narx va faollikni o'zgartirish
+
+@admin.register(BlogPost)
+class BlogPostAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'status', 'author', 'created_at')
+    list_filter = ('category', 'status', 'created_at')
+    search_fields = ('title', 'body')
+    prepopulated_fields = {'slug': ('title',)}
+    readonly_fields = ('created_at',)
+
+
+@admin.register(Algorithm)
+class AlgorithmAdmin(admin.ModelAdmin):
+    list_display = ('title', 'level', 'status', 'tags')
+    list_filter = ('level', 'status')
+    search_fields = ('title', 'summary', 'body', 'tags')
+    prepopulated_fields = {'slug': ('title',)}
+
+
+@admin.register(RoadmapStep)
+class RoadmapStepAdmin(admin.ModelAdmin):
+    list_display = ('title', 'order', 'algorithm', 'status')
+    list_filter = ('status',)
+    search_fields = ('title', 'description')
+    filter_horizontal = ('problems',)
 
 # TESTCASE'NI ALOHIDA REGISTRATSIYASI (AGAR INLINE'DAN TASHQARI KERAK BO'LSA)
 # Eslatma: Bu yerda boshqa hech qanday admin.site.register(Profile) bo'lmasligi kerak!

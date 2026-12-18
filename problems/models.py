@@ -153,3 +153,71 @@ class CyberCourse(models.Model):
     class Meta:
         verbose_name = "Kurs va Reklama"
         verbose_name_plural = "Kurslar va Reklamalar"
+
+# 7. BLOG POST MODELI
+class BlogPost(models.Model):
+    class Category(models.TextChoices):
+        NEWS = 'news', 'Yangilik'
+        ARTICLE = 'article', 'Maqola'
+
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Qoralama'
+        PUBLISHED = 'published', 'Nashr qilingan'
+
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True)
+    body = models.TextField()
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='blog_posts')
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.ARTICLE)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return self.title
+
+
+class Algorithm(models.Model):
+    class Level(models.TextChoices):
+        EASY = 'easy', 'Oson'
+        MEDIUM = 'medium', 'O‘rta'
+        HARD = 'hard', 'Qiyin'
+
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Qoralama'
+        PUBLISHED = 'published', 'Nashr qilingan'
+
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True)
+    summary = models.TextField(blank=True)
+    body = models.TextField()
+    level = models.CharField(max_length=10, choices=Level.choices, default=Level.MEDIUM)
+    tags = models.CharField(max_length=255, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+
+    class Meta:
+        ordering = ('title',)
+
+    def __str__(self):
+        return self.title
+
+
+class RoadmapStep(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Qoralama'
+        PUBLISHED = 'published', 'Nashr qilingan'
+
+    title = models.CharField(max_length=255)
+    order = models.PositiveIntegerField(default=0)
+    description = models.TextField()
+    algorithm = models.ForeignKey(Algorithm, on_delete=models.SET_NULL, null=True, blank=True, related_name='roadmap_steps')
+    problems = models.ManyToManyField(Problem, blank=True, related_name='roadmap_steps')
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+
+    class Meta:
+        ordering = ('order', 'id')
+
+    def __str__(self):
+        return self.title

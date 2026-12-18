@@ -8,10 +8,40 @@ from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.http import Http404
+from django.core.cache import cache
 from .forms import ContestTeamForm, EmailPasswordResetForm, UserRegisterForm
-from .models import Problem, ProblemTag, Submission, Profile, Contest, ContestTeam, CyberCourse
+from .models import (
+    Problem, ProblemTag, Submission, Profile, Contest, ContestTeam, CyberCourse,
+    BlogPost, Algorithm, RoadmapStep,
+)
 from .judge import run_code
-from .security import validate_uploaded_file
+from .security import validate_uploaded_file, validate_profile_image, sanitize_rich_text
+import uuid
+
+
+AUTH_FAILURE_LIMIT = 5
+AUTH_FAILURE_WINDOW_SECONDS = 5 * 60
+
+
+def _auth_attempt_key(request, namespace):
+    address = request.META.get('REMOTE_ADDR') or 'unknown'
+    identifier = (request.POST.get('email') or request.POST.get('username') or '').strip().lower()
+    return f'auth:{namespace}:{address}:{identifier}'
+
+
+def _auth_is_blocked(request, namespace):
+    return cache.get(_auth_attempt_key(request, namespace), 0) >= AUTH_FAILURE_LIMIT
+
+
+def _record_auth_failure(request, namespace):
+    key = _auth_attempt_key(request, namespace)
+    cache.add(key, 0, AUTH_FAILURE_WINDOW_SECONDS)
+    cache.incr(key)
+
+
+def _reset_auth_failures(request, namespace):
+    cache.delete(_auth_attempt_key(request, namespace))
 
 
 def _normalize_submission_status(status_value):
@@ -203,6 +233,7 @@ def home_dashboard(request):
         'upcoming_contests': Contest.objects.filter(start_time__gt=now).order_by('start_time')[:5],
         'active_contest': Contest.objects.filter(start_time__lte=now, end_time__gte=now).order_by('end_time').first(),
         'top_users': top_users[:5],
+        'latest_news': BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED, category=BlogPost.Category.NEWS).order_by('-created_at')[:3],
     })
 
 # 2. FOYDALANUVCHILAR
@@ -443,12 +474,16 @@ def login_view(request):
         return redirect('home_dashboard')
 
     if request.method == 'POST':
+        if _auth_is_blocked(request, 'login'):
+            return render(request, 'login.html', {'error': 'Juda ko‘p muvaffaqiyatsiz urinish. 5 daqiqadan keyin qayta urinib ko‘ring.'}, status=429)
         email = (request.POST.get('email') or '').strip()
         password = request.POST.get('password') or ''
         user = authenticate(request, email=email, password=password)
         if user is not None:
+            _reset_auth_failures(request, 'login')
             login(request, user)
             return redirect('home_dashboard')
+        _record_auth_failure(request, 'login')
         return render(request, 'login.html', {'error': 'Email yoki parol noto\'g\'ri. Iltimos, ma\'lumotlarni tekshirib qayta urinib ko\'ring.'})
     return render(request, 'login.html')
 
@@ -461,6 +496,8 @@ def logout_view(request):
 
 def register(request):
     if request.method == 'POST':
+        if _auth_is_blocked(request, 'register'):
+            return render(request, 'register.html', {'errors': ['Juda ko‘p muvaffaqiyatsiz urinish. 5 daqiqadan keyin qayta urinib ko‘ring.']}, status=429)
         username = (request.POST.get('username') or '').strip()
         email = (request.POST.get('email') or '').strip()
         password = request.POST.get('password1') or ''
@@ -490,6 +527,7 @@ def register(request):
             errors.append('Parol kamida 8 ta belgidan iborat bo\'lishi kerak.')
 
         if errors:
+            _record_auth_failure(request, 'register')
             return render(request, 'register.html', {'errors': errors})
 
         safe_username = username
@@ -504,6 +542,7 @@ def register(request):
         user.is_active = True
         user.save()
         Profile.objects.get_or_create(user=user)
+        _reset_auth_failures(request, 'register')
         return redirect('login_view')
     return render(request, 'register.html')
 
@@ -600,11 +639,14 @@ def profile(request):
     if request.method == 'POST' and request.FILES.get('image'):
         uploaded_image = request.FILES['image']
         try:
-            validate_uploaded_file(uploaded_image, max_size_mb=5, allowed_extensions={'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'})
+            validate_profile_image(uploaded_image)
         except ValidationError as exc:
             messages.error(request, f'Rasm yuklashda xatolik: {exc}')
             return redirect('profile')
 
+        import os
+        extension = os.path.splitext(uploaded_image.name)[1].lower()
+        uploaded_image.name = f'{uuid.uuid4().hex}{extension}'
         profile_obj.image = uploaded_image
         profile_obj.save()
         messages.success(request, 'Profil rasmi muvaffaqiyatli yangilandi.')
@@ -813,10 +855,48 @@ def courses_view(request):
     return render(request, 'problems/courses_list.html', {'courses': CyberCourse.objects.filter(is_active=True).order_by('-created_at')})
 
 def blogs_view(request):
-    return render(request, 'problems/stub_page.html', {'title': 'Bloglar', 'icon': 'fa-newspaper'})
+    queryset = BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED)
+    if not request.user.is_staff:
+        queryset = queryset.filter(status=BlogPost.Status.PUBLISHED)
+    else:
+        queryset = BlogPost.objects.all()
+    return render(request, 'problems/blogs_list.html', {'posts': queryset})
+
+
+def blog_detail(request, slug):
+    post = get_object_or_404(BlogPost, slug=slug)
+    if post.status != BlogPost.Status.PUBLISHED and not request.user.is_staff:
+        raise Http404('Post topilmadi.')
+    post.safe_body = sanitize_rich_text(post.body)
+    return render(request, 'problems/blog_detail.html', {'post': post})
+
+
+def algorithms_view(request):
+    queryset = Algorithm.objects.filter(status=Algorithm.Status.PUBLISHED)
+    if request.user.is_staff:
+        queryset = Algorithm.objects.all()
+    return render(request, 'problems/algorithms_list.html', {'algorithms': queryset})
+
+
+def algorithm_detail(request, slug):
+    algorithm = get_object_or_404(Algorithm, slug=slug)
+    if algorithm.status != Algorithm.Status.PUBLISHED and not request.user.is_staff:
+        raise Http404('Algoritm topilmadi.')
+    algorithm.safe_body = sanitize_rich_text(algorithm.body)
+    algorithm.safe_summary = sanitize_rich_text(algorithm.summary)
+    return render(request, 'problems/algorithm_detail.html', {'algorithm': algorithm})
+
+
+def roadmap_view(request):
+    queryset = RoadmapStep.objects.filter(status=RoadmapStep.Status.PUBLISHED)
+    if request.user.is_staff:
+        queryset = RoadmapStep.objects.all()
+    return render(request, 'problems/roadmap_list.html', {'steps': queryset})
+
 
 def how_to_use_view(request):
     return render(request, 'problems/how_to_use.html')
+
 
 def team_view(request):
     return render(request, 'problems/team.html')

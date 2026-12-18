@@ -1,7 +1,9 @@
 import os
 import re
 
+import bleach
 from django.core.exceptions import ValidationError
+from PIL import Image
 
 PYTHON_BLOCKLIST = (
     'import os',
@@ -45,6 +47,8 @@ DANGEROUS_UPLOAD_EXTENSIONS = {
 
 ALLOWED_IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'}
 ALLOWED_MEDIA_EXTENSIONS = ALLOWED_IMAGE_EXTENSIONS | {'.pdf', '.txt'}
+ALLOWED_RICH_TEXT_TAGS = {'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'h2', 'h3', 'h4', 'a'}
+ALLOWED_RICH_TEXT_ATTRIBUTES = {'a': {'href', 'title'}, 'code': {'class'}}
 
 
 def validate_code_for_sandbox(language, code):
@@ -98,5 +102,45 @@ def validate_uploaded_file(uploaded_file, *, max_size_mb=5, allowed_extensions=N
     max_size_bytes = max_size_mb * 1024 * 1024
     if size > max_size_bytes:
         raise ValidationError(f'Fayl hajmi {max_size_mb} MB dan oshib ketdi.')
+
+    return True
+
+
+def sanitize_rich_text(value):
+    """Remove unsafe HTML while preserving a small, fixed rich-text allowlist."""
+    if not isinstance(value, str):
+        return ''
+    cleaned = bleach.clean(
+        value,
+        tags=ALLOWED_RICH_TEXT_TAGS,
+        attributes=ALLOWED_RICH_TEXT_ATTRIBUTES,
+        protocols={'http', 'https', 'mailto'},
+        strip=True,
+    )
+    return bleach.linkify(cleaned)
+
+
+def validate_profile_image(uploaded_file):
+    if uploaded_file is None:
+        raise ValidationError('Rasm tanlanmadi.')
+
+    filename = getattr(uploaded_file, 'name', '') or ''
+    extension = os.path.splitext(filename)[1].lower()
+    if extension not in {'.jpg', '.jpeg', '.png', '.webp'}:
+        raise ValidationError('Faqat JPG, PNG yoki WebP formatidagi rasmlar qabul qilinadi.')
+
+    size = getattr(uploaded_file, 'size', 0) or 0
+    if size <= 0:
+        raise ValidationError('Bo‘sh rasm yuklab bo‘lmaydi.')
+    if size > 2 * 1024 * 1024:
+        raise ValidationError('Rasm hajmi 2 MB dan oshmasligi kerak.')
+
+    try:
+        uploaded_file.seek(0)
+        with Image.open(uploaded_file) as image:
+            image.verify()
+        uploaded_file.seek(0)
+    except Exception as exc:
+        raise ValidationError('Yaroqli rasm fayli emas.') from exc
 
     return True

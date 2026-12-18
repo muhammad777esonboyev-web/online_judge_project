@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}CyberLab | {{ algorithm.title }}{% endblock %}
+{% block content %}
+<article class="content-card p-4 p-lg-5">
+    <div class="dashboard-eyebrow">{{ algorithm.get_level_display }}</div>
+    <h1 class="dashboard-section-heading">{{ algorithm.title }}</h1>
+    {% if algorithm.summary %}<p class="text-white-50">{{ algorithm.summary|linebreaksbr }}</p>{% endif %}
+    <div class="text-white-50">{{ algorithm.body|linebreaksbr }}</div>
+</article>
+{% endblock %}

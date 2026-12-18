@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}CyberLab | Bloglar{% endblock %}
+{% block content %}
+<section class="mb-4">
+    <div class="dashboard-eyebrow">Yangiliklar va maqolalar</div>
+    <h1 class="dashboard-section-heading">Bloglar</h1>
+</section>
+<div class="row g-4">
+{% for post in posts %}
+    <div class="col-md-6 col-xl-4">
+        <article class="contest-preview-card h-100">
+            <span class="contest-upcoming-badge">{{ post.get_category_display }}</span>
+            <h2 class="mt-3">{{ post.title }}</h2>
+            <p>{{ post.body|striptags|truncatewords:28 }}</p>
+            <a class="contest-preview-link" href="{% url 'blog_detail' post.slug %}">O‘qish <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="dashboard-empty-state"><h3>Hozircha nashr qilingan maqola yo‘q</h3></div></div>
+{% endfor %}
+</div>
+{% endblock %}

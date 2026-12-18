@@ -206,6 +206,20 @@
     </div>
     {% endif %}
 </section>
+
+{% if latest_news %}
+<section class="mb-5" aria-labelledby="latest-news-title">
+    <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+        <div><div class="dashboard-eyebrow mb-2">Yangiliklar</div><h2 id="latest-news-title" class="dashboard-section-heading mb-0">Oxirgi yangiliklar</h2></div>
+        <a class="dashboard-section-link" href="{% url 'blogs_list' %}">Barcha bloglar <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+        {% for post in latest_news %}
+        <div class="col-md-4"><article class="contest-preview-card h-100"><h3>{{ post.title }}</h3><p>{{ post.body|striptags|truncatewords:22 }}</p><a class="contest-preview-link" href="{% url 'blog_detail' post.slug %}">O‘qish <i class="fa-solid fa-arrow-right"></i></a></article></div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block extra_script %}
