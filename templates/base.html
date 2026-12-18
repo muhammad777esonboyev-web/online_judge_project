@@ -37,32 +37,87 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="{% static 'img/cyberlab-favicon.svg' %}">
     <link rel="stylesheet" href="{% static 'css/cyberlab.css' %}">
     {% block extra_style %}{% endblock %}
 </head>
-<body class="min-h-full bg-slate-950 text-slate-100 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+<body class="min-h-full bg-slate-950 text-slate-100 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100{% if request.resolver_match.url_name == 'problem_detail' %} judge-workspace-layout{% endif %}">
     <canvas id="season-bg-canvas" class="season-bg-canvas" aria-hidden="true"></canvas>
-    <div class="site-shell flex min-h-screen flex-col">
-        <header class="site-header sticky top-0 z-50 border-b border-slate-200/80 bg-white/75 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/75">
-            <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                <a href="{% url 'home_dashboard' %}" class="flex items-center gap-3" aria-label="CyberLab home">
-                    <span class="brand-mark flex h-10 w-10 items-center justify-center rounded-xl text-lg font-black text-white shadow-glow">C</span>
-                    <div class="leading-tight">
-                        <div class="text-lg font-black tracking-[0.2em] text-slate-900 dark:text-white">CYBERLAB</div>
-                        <div class="text-[10px] uppercase tracking-[0.28em] text-slate-500 dark:text-slate-400">Judge Platform</div>
-                    </div>
+    <div class="site-shell">
+        <header class="site-header">
+            <div class="topbar-inner">
+                <button id="mobileMenuButton" class="sidebar-toggle mobile-sidebar-toggle" type="button" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="siteSidebar">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
+                <a href="{% url 'home_dashboard' %}" class="brand-link" aria-label="CyberLab bosh sahifa">
+                    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                        <path d="M50 17.5A24 24 0 1 0 50 46.5" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="8"/>
+                        <path d="M41 23.5A14 14 0 1 0 41 40.5" fill="none" stroke="var(--accent-2)" stroke-linecap="round" stroke-width="4" opacity=".9"/>
+                        <path d="M43 32h12" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="4"/>
+                    </svg>
+                    <span class="brand-name">CYBERLAB</span>
                 </a>
 
-                <div class="hidden items-center gap-2 lg:flex">
-                    <a href="{% url 'home_dashboard' %}" class="nav-link rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-primary-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-primary-400{% if request.resolver_match.url_name == 'home_dashboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'home_dashboard' %} aria-current="page"{% endif %}>Bosh sahifa</a>
-                    <a href="{% url 'problem_list' %}" class="nav-link rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-primary-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-primary-400{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} aria-current="page"{% endif %}>Masalalar</a>
-                    <a href="{% url 'contest_list' %}" class="nav-link rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-primary-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-primary-400{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} aria-current="page"{% endif %}>Musobaqalar</a>
-                    <a href="{% url 'leaderboard' %}" class="nav-link rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-primary-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-primary-400{% if request.resolver_match.url_name == 'leaderboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'leaderboard' %} aria-current="page"{% endif %}>Reyting</a>
-                    <a href="{% url 'how_to_use' %}" class="nav-link rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-primary-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-primary-400{% if request.resolver_match.url_name == 'how_to_use' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'how_to_use' %} aria-current="page"{% endif %}>Haqida</a>
+                <form class="global-search" action="{% url 'problem_list' %}" method="get" role="search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Masalalardan qidirish" aria-label="Masalalardan qidirish">
+                    <button type="submit">Qidirish</button>
+                </form>
+
+                <div class="topbar-actions">
+                    <div class="language-picker" aria-label="Sayt tili">
+                        <span class="language-active" aria-current="true">UZ</span>
+                        <span class="language-soon" aria-disabled="true" title="Tez orada">RU <small>Tez orada</small></span>
+                        <span class="language-soon" aria-disabled="true" title="Tez orada">EN <small>Tez orada</small></span>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <a class="account-action" href="{% url 'profile' %}" title="Profil: {{ user.username }}">
+                            <i class="fa-solid fa-user" aria-hidden="true"></i><span>{{ user.username }}</span>
+                        </a>
+                    {% else %}
+                        <a class="account-action login-action" href="{% url 'login_view' %}">Kirish</a>
+                        <a class="account-action register-action" href="{% url 'register' %}">Ro‘yxatdan o‘tish</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="site-layout">
+            <aside class="site-sidebar" id="siteSidebar" aria-label="Asosiy navigatsiya">
+                <div class="sidebar-heading">
+                    <span class="sidebar-section-caption">MENYU</span>
+                    <button id="sidebarCollapseButton" class="sidebar-toggle desktop-sidebar-toggle" type="button" aria-label="Yon panelni yig‘ish" aria-expanded="true" title="Yon panelni yig‘ish">
+                        <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+                    </button>
+                    <button id="sidebarCloseButton" class="sidebar-toggle mobile-sidebar-close" type="button" aria-label="Menyuni yopish">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-3">
+                <nav class="sidebar-nav">
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'home_dashboard' %} is-active{% endif %}" href="{% url 'home_dashboard' %}"{% if request.resolver_match.url_name == 'home_dashboard' %} aria-current="page"{% endif %} title="Bosh sahifa"><i class="fa-solid fa-house" aria-hidden="true"></i><span class="sidebar-link-label">Bosh sahifa</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} is-active{% endif %}" href="{% url 'problem_list' %}"{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} aria-current="page"{% endif %} title="Masalalar"><i class="fa-solid fa-code" aria-hidden="true"></i><span class="sidebar-link-label">Masalalar</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'submissions_list' %} is-active{% endif %}" href="{% url 'submissions_list' %}"{% if request.resolver_match.url_name == 'submissions_list' %} aria-current="page"{% endif %} title="Urinishlar"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span class="sidebar-link-label">Urinishlar</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} is-active{% endif %}" href="{% url 'contest_list' %}"{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} aria-current="page"{% endif %} title="Musobaqalar"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span class="sidebar-link-label">Musobaqalar</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'leaderboard' %} is-active{% endif %}" href="{% url 'leaderboard' %}"{% if request.resolver_match.url_name == 'leaderboard' %} aria-current="page"{% endif %} title="Reyting"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span class="sidebar-link-label">Reyting</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_profile' %} is-active{% endif %}" href="{% url 'user_list' %}"{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_profile' %} aria-current="page"{% endif %} title="Foydalanuvchilar"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="sidebar-link-label">Foydalanuvchilar</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'courses_list' %} is-active{% endif %}" href="{% url 'courses_list' %}"{% if request.resolver_match.url_name == 'courses_list' %} aria-current="page"{% endif %} title="Kurslar"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span class="sidebar-link-label">Kurslar</span></a>
+                    <a class="sidebar-link{% if request.resolver_match.url_name == 'how_to_use' %} is-active{% endif %}" href="{% url 'how_to_use' %}"{% if request.resolver_match.url_name == 'how_to_use' %} aria-current="page"{% endif %} title="Haqida"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="sidebar-link-label">Haqida</span></a>
+
+                    <div class="sidebar-divider"></div>
+                    <span class="sidebar-section-caption sidebar-link-label">TEZ ORADA</span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Testlar — tez orada"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span class="sidebar-link-label">Testlar</span><small class="coming-soon-badge">Tez orada</small></span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Algoritmlar — tez orada"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span class="sidebar-link-label">Algoritmlar</span><small class="coming-soon-badge">Tez orada</small></span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Yo‘l xaritasi — tez orada"><i class="fa-solid fa-map" aria-hidden="true"></i><span class="sidebar-link-label">Yo‘l xaritasi</span><small class="coming-soon-badge">Tez orada</small></span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Bloglar — tez orada"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span class="sidebar-link-label">Bloglar</span><small class="coming-soon-badge">Tez orada</small></span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Qanday ishlaydi — tez orada"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span class="sidebar-link-label">Qanday ishlaydi</span><small class="coming-soon-badge">Tez orada</small></span>
+                    <span class="sidebar-link sidebar-link-disabled" aria-disabled="true" title="Jamoa — tez orada"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span class="sidebar-link-label">Jamoa</span><small class="coming-soon-badge">Tez orada</small></span>
+                </nav>
+
+                <div class="sidebar-bottom">
                     <label class="season-picker" for="seasonSelector">
                         <span aria-hidden="true">✦</span>
                         <select id="seasonSelector" aria-label="Fasl mavzusini tanlash">
@@ -74,75 +129,31 @@
                         </select>
                     </label>
                     {% if user.is_authenticated %}
-                        <div class="relative">
-                            <button id="userMenuButton" type="button" class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm font-semibold text-slate-200 shadow-sm transition hover:border-primary-400 hover:bg-slate-700 hover:text-primary-300">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500/15 text-primary-300">
-                                    <i class="fa-solid fa-user"></i>
-                                </span>
-                                <span class="hidden sm:inline">{{ user.username }}</span>
-                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                            </button>
-
-                            <div id="userMenu" class="absolute right-0 z-20 mt-3 hidden w-56 overflow-hidden rounded-2xl border border-slate-700 bg-slate-800/95 shadow-glow backdrop-blur">
-                                <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 text-sm text-slate-200 transition hover:bg-slate-700 hover:text-white">
-                                    <i class="fa-solid fa-user-circle text-primary-400"></i>
-                                    Profil
-                                </a>
-                                <a href="{% url 'submissions_list' %}" class="flex items-center gap-3 px-4 py-3 text-sm text-slate-200 transition hover:bg-slate-700 hover:text-white">
-                                    <i class="fa-solid fa-list-check text-primary-400"></i>
-                                    Mening javoblarim
-                                </a>
-                                <div class="border-t border-slate-700"></div>
-                                <form action="{% url 'logout' %}" method="post" class="m-0">
-                                    {% csrf_token %}
-                                    <button type="submit" class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-300 transition hover:bg-slate-700 hover:text-red-200">
-                                        <i class="fa-solid fa-right-from-bracket"></i>
-                                        Chiqish
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    {% else %}
-                        <div class="hidden items-center gap-2 sm:flex">
-                            <a href="{% url 'login_view' %}" class="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700">Kirish</a>
-                            <a href="{% url 'register' %}" class="rounded-full border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200">Ro'yxatdan o'tish</a>
-                        </div>
-                    {% endif %}
-
-                    <button id="mobileMenuButton" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 bg-slate-800/80 text-slate-200 shadow-sm transition hover:border-primary-400 hover:bg-slate-700 hover:text-primary-300 lg:hidden" aria-label="Open mobile menu" aria-expanded="false">
-                        <i class="fa-solid fa-bars text-sm"></i>
-                    </button>
-                </div>
-            </nav>
-
-            <div id="mobileMenu" class="hidden border-t border-slate-800 bg-slate-900/95 px-4 py-4 backdrop-blur lg:hidden">
-                <div class="flex flex-col gap-2">
-                    <a href="{% url 'home_dashboard' %}" class="mobile-nav-link rounded-xl px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800{% if request.resolver_match.url_name == 'home_dashboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'home_dashboard' %} aria-current="page"{% endif %}>Bosh sahifa</a>
-                    <a href="{% url 'problem_list' %}" class="mobile-nav-link rounded-xl px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'problem_list' or request.resolver_match.url_name == 'problem_detail' %} aria-current="page"{% endif %}>Masalalar</a>
-                    <a href="{% url 'contest_list' %}" class="mobile-nav-link rounded-xl px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'contest_list' or request.resolver_match.url_name == 'contest_detail' or request.resolver_match.url_name == 'contest_scoreboard' %} aria-current="page"{% endif %}>Musobaqalar</a>
-                    <a href="{% url 'leaderboard' %}" class="mobile-nav-link rounded-xl px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800{% if request.resolver_match.url_name == 'leaderboard' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'leaderboard' %} aria-current="page"{% endif %}>Reyting</a>
-                    <a href="{% url 'how_to_use' %}" class="mobile-nav-link rounded-xl px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800{% if request.resolver_match.url_name == 'how_to_use' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'how_to_use' %} aria-current="page"{% endif %}>Haqida</a>
-                    {% if not user.is_authenticated %}
-                        <div class="mt-2 grid grid-cols-2 gap-2">
-                            <a href="{% url 'login_view' %}" class="rounded-xl bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white">Kirish</a>
-                            <a href="{% url 'register' %}" class="rounded-xl border border-primary-500/30 bg-primary-500/10 px-3 py-2 text-center text-sm font-semibold text-primary-200">Ro'yxatdan o'tish</a>
-                        </div>
+                    <form action="{% url 'logout' %}" method="post" class="sidebar-logout-form">
+                        {% csrf_token %}
+                        <button class="sidebar-link sidebar-logout" type="submit" title="Chiqish"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span class="sidebar-link-label">Chiqish</span></button>
+                    </form>
                     {% endif %}
                 </div>
-            </div>
-        </header>
+            </aside>
+            <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="Menyuni yopish" tabindex="-1"></button>
 
-        <main class="site-main flex-1">
-            <div class="page-container mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                {% block content %}{% endblock %}
-            </div>
-        </main>
+            <div class="site-content">
+                <main class="site-main flex-1">
+                    <div class="page-container mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                        {% block content %}{% endblock %}
+                    </div>
+                </main>
 
         <footer class="site-footer border-t border-slate-200 bg-slate-900 text-slate-200 dark:border-slate-800">
             <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.3fr_0.8fr_0.9fr] lg:px-8">
                 <div>
                     <div class="mb-4 flex items-center gap-3">
-                        <span class="brand-mark flex h-10 w-10 items-center justify-center rounded-xl text-lg font-black text-white shadow-glow">C</span>
+                        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                            <path d="M50 17.5A24 24 0 1 0 50 46.5" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="8"/>
+                            <path d="M41 23.5A14 14 0 1 0 41 40.5" fill="none" stroke="var(--accent-2)" stroke-linecap="round" stroke-width="4" opacity=".9"/>
+                            <path d="M43 32h12" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-width="4"/>
+                        </svg>
                         <div>
                             <div class="text-lg font-black tracking-[0.16em] text-white">CYBERLAB</div>
                             <div class="text-[10px] uppercase tracking-[0.28em] text-slate-400">Dasturlash platformasi</div>
@@ -207,36 +218,79 @@
                 </div>
             </div>
         </footer>
+            </div>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/season-bg.js' %}" defer></script>
     <script>
         (function () {
-            const menuButton = document.getElementById('mobileMenuButton');
-            const mobileMenu = document.getElementById('mobileMenu');
-            const userMenuButton = document.getElementById('userMenuButton');
-            const userMenu = document.getElementById('userMenu');
+            const body = document.body;
+            const mobileToggle = document.getElementById('mobileMenuButton');
+            const desktopToggle = document.getElementById('sidebarCollapseButton');
+            const closeButton = document.getElementById('sidebarCloseButton');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const sidebar = document.getElementById('siteSidebar');
+            const mobileBreakpoint = window.matchMedia('(max-width: 1023.98px)');
 
-            if (menuButton && mobileMenu) {
-                menuButton.addEventListener('click', () => {
-                    const isVisible = !mobileMenu.classList.contains('hidden');
-                    mobileMenu.classList.toggle('hidden', isVisible);
-                    menuButton.setAttribute('aria-expanded', String(!isVisible));
+            if (!sidebar) return;
+
+            function setMobileMenu(open) {
+                body.classList.toggle('sidebar-mobile-open', open);
+                if (mobileToggle) {
+                    mobileToggle.setAttribute('aria-expanded', String(open));
+                    mobileToggle.setAttribute('aria-label', open ? 'Menyuni yopish' : 'Menyuni ochish');
+                }
+                if (open) {
+                    const firstLink = sidebar.querySelector('a.sidebar-link');
+                    if (firstLink) firstLink.focus({ preventScroll: true });
+                } else if (mobileToggle && mobileBreakpoint.matches) {
+                    mobileToggle.focus({ preventScroll: true });
+                }
+            }
+
+            if (body.classList.contains('judge-workspace-layout')) {
+                body.classList.add('sidebar-collapsed');
+            } else {
+                try {
+                    if (localStorage.getItem('cyberlab-sidebar-collapsed') === 'true') body.classList.add('sidebar-collapsed');
+                } catch (_error) { /* Sidebar preference is optional. */ }
+            }
+
+            if (desktopToggle) {
+                const isExpanded = !body.classList.contains('sidebar-collapsed');
+                desktopToggle.setAttribute('aria-expanded', String(isExpanded));
+                desktopToggle.setAttribute('aria-label', isExpanded ? 'Yon panelni yig‘ish' : 'Yon panelni kengaytirish');
+                desktopToggle.title = isExpanded ? 'Yon panelni yig‘ish' : 'Yon panelni kengaytirish';
+                const icon = desktopToggle.querySelector('i');
+                if (icon) icon.className = isExpanded ? 'fa-solid fa-angles-left' : 'fa-solid fa-angles-right';
+            }
+
+            if (mobileToggle) mobileToggle.addEventListener('click', () => setMobileMenu(true));
+            if (closeButton) closeButton.addEventListener('click', () => setMobileMenu(false));
+            if (backdrop) backdrop.addEventListener('click', () => setMobileMenu(false));
+            sidebar.querySelectorAll('a.sidebar-link').forEach((link) => link.addEventListener('click', () => setMobileMenu(false)));
+
+            if (desktopToggle) {
+                desktopToggle.addEventListener('click', () => {
+                    const collapsed = body.classList.toggle('sidebar-collapsed');
+                    desktopToggle.setAttribute('aria-expanded', String(!collapsed));
+                    desktopToggle.setAttribute('aria-label', collapsed ? 'Yon panelni kengaytirish' : 'Yon panelni yig‘ish');
+                    desktopToggle.title = collapsed ? 'Yon panelni kengaytirish' : 'Yon panelni yig‘ish';
+                    const icon = desktopToggle.querySelector('i');
+                    if (icon) icon.className = collapsed ? 'fa-solid fa-angles-right' : 'fa-solid fa-angles-left';
+                    try { localStorage.setItem('cyberlab-sidebar-collapsed', String(collapsed)); } catch (_error) { /* Sidebar preference is optional. */ }
                 });
             }
 
-            if (userMenuButton && userMenu) {
-                userMenuButton.addEventListener('click', () => {
-                    userMenu.classList.toggle('hidden');
-                });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && body.classList.contains('sidebar-mobile-open')) setMobileMenu(false);
+            });
 
-                document.addEventListener('click', (event) => {
-                    if (!userMenuButton.contains(event.target) && !userMenu.contains(event.target)) {
-                        userMenu.classList.add('hidden');
-                    }
-                });
-            }
+            mobileBreakpoint.addEventListener?.('change', (event) => {
+                if (!event.matches) setMobileMenu(false);
+            });
         })();
     </script>
     {% block extra_script %}{% endblock %}
