@@ -1,5 +1,7 @@
+import multiprocessing
 import os
 import sys
+import tempfile
 import threading
 import time
 from unittest.mock import patch
@@ -9,6 +11,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 
 from problems.judge_runtime import MAX_OUTPUT_BYTES, JUDGE_SLOTS, minimal_environment, run_bounded_process
+from problems.judge_slot_worker import hold_judge_slot
 from problems.models import Problem, Submission
 
 
@@ -32,6 +35,17 @@ class BoundedProcessTests(SimpleTestCase):
         self.assertNotIn('DATABASE_URL', env)
         self.assertIn('PATH', env)
         self.assertEqual(env['PYTHONPATH'], '')
+
+        supplied_env = {'SECRET_KEY': 'caller-secret', 'PATH': os.environ.get('PATH', '')}
+        returncode, stdout, _, timed_out = run_bounded_process(
+            [sys.executable, '-I', '-S', '-c', "import os; print(os.getenv('SECRET_KEY', 'missing'))"],
+            timeout=5,
+            cwd=os.getcwd(),
+            env=supplied_env,
+        )
+        self.assertEqual(returncode, 0)
+        self.assertFalse(timed_out)
+        self.assertEqual(stdout.strip(), 'missing')
 
     def test_timeout_stops_the_direct_child(self):
         code = 'import time; time.sleep(30)'
@@ -63,14 +77,46 @@ class BoundedProcessTests(SimpleTestCase):
         self.assertTrue(all(not thread.is_alive() for thread in threads))
         self.assertLessEqual(state['peak'], 2)
 
+    def test_parallel_judge_slots_are_limited_across_processes(self):
+        context = multiprocessing.get_context('spawn')
+        events = context.Queue()
+        processes = [context.Process(target=hold_judge_slot, args=(events,)) for _ in range(4)]
+        for process in processes:
+            process.start()
+
+        active = 0
+        peak = 0
+        for _ in range(len(processes) * 2):
+            event = events.get(timeout=10)
+            if event == 'start':
+                active += 1
+                peak = max(peak, active)
+            else:
+                active -= 1
+        for process in processes:
+            process.join(timeout=5)
+
+        self.assertTrue(all(process.exitcode == 0 for process in processes))
+        self.assertLessEqual(peak, 2)
+
     def test_timeout_kills_process_group(self):
-        code = "import subprocess,sys,time; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)']); time.sleep(30)"
-        returncode, stdout, stderr, timed_out = run_bounded_process(
-            [sys.executable, '-I', '-S', '-c', code],
-            timeout=0.2,
-            cwd=os.getcwd(),
-        )
-        self.assertTrue(timed_out)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            marker = os.path.join(temp_dir, 'child-finished')
+            child_code = f"import time; time.sleep(0.8); open({marker!r}, 'w').close()"
+            code = (
+                "import subprocess,sys,time; "
+                f"subprocess.Popen([sys.executable, '-I', '-S', '-c', {child_code!r}], "
+                "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
+                "time.sleep(30)"
+            )
+            _, _, _, timed_out = run_bounded_process(
+                [sys.executable, '-I', '-S', '-c', code],
+                timeout=0.2,
+                cwd=temp_dir,
+            )
+            self.assertTrue(timed_out)
+            time.sleep(1)
+            self.assertFalse(os.path.exists(marker), 'the timed-out child process survived')
 
 
 class JudgeDisabledTests(TestCase):
@@ -86,3 +132,11 @@ class JudgeDisabledTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(Submission.objects.count(), 0)
         run_code.assert_not_called()
+
+    @override_settings(JUDGE_ENABLED=False)
+    def test_submit_control_is_not_rendered_when_disabled(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('problem_detail', args=[self.problem.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Kod yuborish vaqtincha o‘chirilgan')
+        self.assertNotContains(response, 'Yechishni tekshirish')

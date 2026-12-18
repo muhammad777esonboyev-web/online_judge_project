@@ -22,17 +22,42 @@
             </div>
         </div>
         <div class="col-lg-5">
-            <div class="hero-terminal" role="region" aria-label="CyberLab terminal oynasi">
-                <div class="hero-terminal-bar">
-                    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="terminal-caption">cyberlab — bash</span>
-                    <img src="{% static 'img/cyberlab-hero.svg' %}" alt="" aria-hidden="true" class="terminal-mark">
-                </div>
-                <div class="hero-terminal-body" aria-live="off">
-                    <div class="terminal-line"><span class="terminal-prompt">~/cyberlab $</span> <span id="terminalTyping" class="terminal-typing"></span><span class="terminal-caret" aria-hidden="true"></span></div>
-                    <div class="terminal-comment"># Yechimingizni yozing va tekshiring</div>
-                    <div class="terminal-command-hint"><span class="terminal-mini-prompt">&gt;</span> Python 3 <span aria-hidden="true">·</span> C++</div>
-                </div>
+            <div class="seasonal-hero-art" role="img" aria-label="Joriy fasl manzarasi">
+                <svg viewBox="0 0 520 360" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="season-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--art-sky-a)"/><stop offset="1" stop-color="var(--art-sky-b)"/></linearGradient>
+                        <linearGradient id="season-ground" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="var(--art-ground-a)"/><stop offset="1" stop-color="var(--art-ground-b)"/></linearGradient>
+                    </defs>
+                    <rect x="24" y="18" width="472" height="320" rx="34" fill="url(#season-sky)"/>
+                    <circle class="art-sun" cx="390" cy="100" r="42" fill="var(--art-sun)" opacity=".88"/>
+                    <path d="M24 236 143 105l106 130 84-94 163 154v43H24Z" fill="var(--art-far)" opacity=".72"/>
+                    <path d="m107 145 36-40 35 43-22-9-12 11-15-11-18 10Zm183 19 43-48 48 54-27-12-18 13-20-15-15 11Z" class="art-snow"/>
+                    <path d="M24 260c67-53 137-44 210-5 72 38 151 42 262-22v105H24Z" fill="url(#season-ground)"/>
+                    <g class="art-winter">
+                        <path d="m86 271 32-89 33 89Zm11-34h42m-35-20h28m-21-19h14" fill="#557a69" stroke="#426451" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="m105 241 13-8 13 8m-38 17 25-8 25 8" fill="none" stroke="#f7fbff" stroke-width="5" stroke-linecap="round"/>
+                        <path d="m422 275 25-70 25 70Zm8-28h34m-29-19h23" fill="#638775" stroke="#426451" stroke-width="3" stroke-linejoin="round"/>
+                        <g fill="#fff" opacity=".9"><circle cx="82" cy="84" r="3"/><circle cx="242" cy="73" r="4"/><circle cx="334" cy="192" r="3"/><circle cx="186" cy="202" r="2.5"/><circle cx="450" cy="155" r="3"/></g>
+                    </g>
+                    <g class="art-spring" fill="none" stroke="#658c63" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M126 274c30-55 59-93 111-124m-69 83c-28-25-49-25-67-18 10 26 32 37 67 31m40-58c2-29 17-44 43-49 3 27-9 46-37 59m52 61c25-25 46-31 70-22-7 26-28 40-62 37" stroke-width="8"/>
+                        <g fill="#f1a9bd" stroke="#fff4f6" stroke-width="3"><circle cx="149" cy="226" r="9"/><circle cx="235" cy="150" r="10"/><circle cx="300" cy="260" r="9"/><circle cx="205" cy="178" r="7"/></g>
+                        <g fill="#fff7f2"><circle cx="149" cy="226" r="3"/><circle cx="235" cy="150" r="3"/><circle cx="300" cy="260" r="3"/></g>
+                    </g>
+                    <g class="art-summer">
+                        <path d="M24 272c73-44 139-22 218 6 76 27 153 4 254-48v108H24Z" fill="#89a86e"/>
+                        <path d="M24 304c91-32 157 13 241 4 78-8 141-44 231-42v72H24Z" fill="#6f9361"/>
+                        <g fill="none" stroke="#f5cb6b" stroke-width="5" stroke-linecap="round"><path d="M390 42v-15m0 146v-15m74-58h15m-163 0h15m126-52 11-11m-115 115 11-11m93 0 11 11m-115-115 11 11"/></g>
+                        <path d="M104 285c17-35 33-35 50 0m18 4c18-40 36-40 53 0m123-1c14-29 29-29 43 0" fill="none" stroke="#f2ead3" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <g class="art-autumn" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M142 275V124m0 36-48-45m48 73 59-62m-59 94-55-23m55-12 51 9" stroke="#73533e" stroke-width="13"/>
+                        <path d="M95 120c-16-29 10-48 34-32 5-30 47-31 52-2 28-8 45 21 24 42-4 23-38 31-56 12-20 23-53 10-54-20Zm80 28c-7-27 21-39 37-20 13-26 48-15 45 12 24 4 28 34 4 43-14 16-43 8-49-12-23 13-43-1-37-23Z" fill="#d77a43" stroke="#bc6035" stroke-width="3"/>
+                        <path d="M342 276v-73m0 20-26-26m26 40 33-32" stroke="#806047" stroke-width="9"/>
+                        <path d="M303 197c-12-21 7-35 24-23 3-22 34-22 37-2 20-6 32 15 17 30-3 16-27 22-40 8-14 17-37 7-38-13Z" fill="#e6ad54" stroke="#cd883e" stroke-width="3"/>
+                    </g>
+                    <g class="art-seasonal-birds" fill="none" stroke="#697c78" stroke-width="3" stroke-linecap="round"><path d="M221 101q9-10 18 0 9-10 18 0m27 28q7-8 14 0 7-8 14 0"/></g>
+                </svg>
             </div>
         </div>
     </div>
@@ -76,7 +101,7 @@
         <div class="col-md-4">
             <article class="workflow-card h-100">
                 <span class="workflow-number">02</span>
-                <span class="workflow-icon"><i class="fa-solid fa-terminal"></i></span>
+                <span class="workflow-icon"><i class="fa-solid fa-pen-to-square"></i></span>
                 <h3>Kod yoz</h3>
                 <p>Python yoki C++ tanlab, yechimingizni muharrirda tayyorlang.</p>
             </article>
@@ -98,7 +123,6 @@
             <div class="dashboard-eyebrow mb-2">Platforma imkoniyatlari</div>
             <h2 class="dashboard-section-heading mb-0">O'rganing, yeching, o'sing</h2>
         </div>
-        <img class="dashboard-orbit-art" src="{% static 'img/cyberlab-orbit.svg' %}" alt="" aria-hidden="true">
     </div>
     <div class="row g-3 g-lg-4">
         <div class="col-md-6 col-xl-3">
@@ -174,8 +198,4 @@
     </div>
     {% endfor %}
 </div>
-{% endblock %}
-
-{% block extra_script %}
-<script src="{% static 'js/hero-terminal.js' %}" defer></script>
 {% endblock %}

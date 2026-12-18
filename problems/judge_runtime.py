@@ -10,6 +10,7 @@ from functools import wraps
 
 MAX_OUTPUT_BYTES = 64 * 1024
 MAX_PARALLEL_JUDGES = 2
+ALLOWED_ENVIRONMENT_NAMES = {'PATH', 'LANG', 'LC_ALL', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'COMSPEC'}
 
 
 class FileSemaphore:
@@ -86,11 +87,11 @@ def judge_slot(function):
     return wrapped
 
 
-def minimal_environment():
+def minimal_environment(source=None):
     """Return runtime variables only, excluding application secrets."""
-    allowed_names = {'PATH', 'LANG', 'LC_ALL', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'COMSPEC'}
-    env = {name: os.environ[name] for name in allowed_names if os.environ.get(name)}
-    temp_dir = os.environ.get('TEMP') or os.environ.get('TMP') or os.path.abspath(os.getenv('TMPDIR', '/tmp'))
+    source = os.environ if source is None else source
+    env = {name: source[name] for name in ALLOWED_ENVIRONMENT_NAMES if source.get(name)}
+    temp_dir = source.get('TEMP') or source.get('TMP') or os.path.abspath(source.get('TMPDIR', '/tmp'))
     env.update({'TEMP': temp_dir, 'TMP': temp_dir, 'TMPDIR': temp_dir})
     env.update({
         'PYTHONPATH': '',
@@ -142,7 +143,7 @@ def _kill_process_tree(process):
 
 def run_bounded_process(command, *, input_text='', timeout, cwd, env=None):
     """Run a command with bounded captured output and process-tree timeout cleanup."""
-    process_env = env if env is not None else minimal_environment()
+    process_env = minimal_environment(env)
     popen_options = {}
     if os.name == 'nt':
         popen_options['creationflags'] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
