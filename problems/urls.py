@@ -22,6 +22,7 @@ urlpatterns = [
     path('algorithms/', views.algorithms_view, name='algorithms_list'),
     path('algorithms/<slug:slug>/', views.algorithm_detail, name='algorithm_detail'),
     path('roadmap/', views.roadmap_view, name='roadmap_list'),
+    path('roadmap/<int:step_id>/', views.roadmap_detail, name='roadmap_detail'),
     path('help/', views.how_to_use_view, name='how_to_use'),
     path('team/', views.team_view, name='cyber_team'),
     path('<int:problem_id>/', views.problem_detail, name='problem_detail'),

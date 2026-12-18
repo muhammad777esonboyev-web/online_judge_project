@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}CyberLab | {{ step.title }}{% endblock %}
+{% block content %}
+<article class="content-card p-4 p-lg-5">
+    <div class="dashboard-eyebrow">Yo‘l xaritasi · {{ step.order }}</div>
+    <h1 class="dashboard-section-heading">{{ step.title }}</h1>
+    <p class="text-white-50">{{ step.description|linebreaksbr }}</p>
+    {% if step.algorithm %}
+        <a class="dashboard-action" href="{% url 'algorithm_detail' step.algorithm.slug %}">{{ step.algorithm.title }}</a>
+    {% endif %}
+    {% if step.problems.exists %}
+        <h2 class="mt-4">Tavsiya etilgan masalalar</h2>
+        <ul>{% for problem in step.problems.all %}<li><a href="{% url 'problem_detail' problem.id %}">{{ problem.title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+</article>
+{% endblock %}

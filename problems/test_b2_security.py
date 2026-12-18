@@ -1,12 +1,10 @@
-from io import BytesIO
-
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from problems.models import Algorithm, BlogPost
+from problems.models import Algorithm, BlogPost, RoadmapStep
 from problems.security import sanitize_rich_text, validate_profile_image
 
 
@@ -47,6 +45,69 @@ class BlogAndAlgorithmTests(TestCase):
         self.assertNotIn('onclick', cleaned.lower())
         self.assertNotIn('javascript:', cleaned.lower())
         self.assertIn('Hello', cleaned)
+
+    def test_blog_detail_renders_sanitized_user_html(self):
+        script_payload = "<script>alert('xss-test-9f3a')</script>"
+        image_payload = '<img src=x onerror=alert(1)>'
+        post = BlogPost.objects.create(
+            title='Safe rendering',
+            slug='safe-rendering',
+            body=f'<p onclick="alert(1)">Hello</p>{script_payload}{image_payload}',
+            status=BlogPost.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse('blog_detail', args=[post.slug]))
+        content = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<p>Hello</p>', content)
+        self.assertNotIn(script_payload, content)
+        self.assertNotIn(image_payload, content)
+        self.assertNotIn('onerror=', content.lower())
+        self.assertNotIn('onclick=', content.lower())
+        self.assertNotIn('<script>alert(', content.lower())
+
+    def test_algorithm_detail_renders_sanitized_content_and_staff_sees_draft(self):
+        algorithm = Algorithm.objects.create(
+            title='Safe algorithm',
+            slug='safe-algorithm',
+            body="<p>Text</p><script>alert('xss-test-9f3a')</script><img src=x onerror=alert(1)>",
+            status=Algorithm.Status.PUBLISHED,
+        )
+        public_response = self.client.get(reverse('algorithm_detail', args=[algorithm.slug]))
+        public_content = public_response.content.decode()
+
+        self.assertEqual(public_response.status_code, 200)
+        self.assertNotIn("<script>alert('xss-test-9f3a')</script>", public_content)
+        self.assertNotIn('onerror=', public_content.lower())
+        self.assertIn('<p>Text</p>', public_content)
+
+        draft = Algorithm.objects.create(title='Draft algorithm', slug='draft-algorithm', body='Draft body', status=Algorithm.Status.DRAFT)
+        self.assertEqual(self.client.get(reverse('algorithm_detail', args=[draft.slug])).status_code, 404)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(reverse('algorithm_detail', args=[draft.slug])).status_code, 200)
+
+    def test_roadmap_detail_escapes_payload_and_staff_sees_draft(self):
+        image_payload = '<img src=x onerror=alert(1)>'
+        step = RoadmapStep.objects.create(
+            title='Safe roadmap step',
+            order=1,
+            description="<script>alert('xss-test-9f3a')</script><img src=x onerror=alert(1)>",
+            status=RoadmapStep.Status.PUBLISHED,
+        )
+        response = self.client.get(reverse('roadmap_detail', args=[step.pk]))
+        content = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("<script>alert('xss-test-9f3a')</script>", content)
+        self.assertNotIn(image_payload, content)
+        self.assertIn('&lt;script&gt;', content)
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt;', content)
+
+        draft = RoadmapStep.objects.create(title='Draft step', order=2, description='Hidden', status=RoadmapStep.Status.DRAFT)
+        self.assertEqual(self.client.get(reverse('roadmap_detail', args=[draft.pk])).status_code, 404)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(reverse('roadmap_detail', args=[draft.pk])).status_code, 200)
 
     def test_profile_image_rejects_large_or_wrong_format(self):
         text_file = SimpleUploadedFile('avatar.txt', b'not an image', content_type='text/plain')

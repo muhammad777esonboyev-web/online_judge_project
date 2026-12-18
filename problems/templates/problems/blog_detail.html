@@ -4,6 +4,6 @@
 <article class="content-card p-4 p-lg-5">
     <div class="dashboard-eyebrow">{{ post.get_category_display }}</div>
     <h1 class="dashboard-section-heading">{{ post.title }}</h1>
-    <div class="text-white-50">{{ post.body|linebreaksbr }}</div>
+    <div class="text-white-50">{{ post.safe_body }}</div>
 </article>
 {% endblock %}

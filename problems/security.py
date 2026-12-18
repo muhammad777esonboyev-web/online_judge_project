@@ -3,6 +3,7 @@ import re
 
 import bleach
 from django.core.exceptions import ValidationError
+from django.utils.safestring import mark_safe
 from PIL import Image
 
 PYTHON_BLOCKLIST = (
@@ -117,7 +118,7 @@ def sanitize_rich_text(value):
         protocols={'http', 'https', 'mailto'},
         strip=True,
     )
-    return bleach.linkify(cleaned)
+    return mark_safe(bleach.linkify(cleaned))
 
 
 def validate_profile_image(uploaded_file):

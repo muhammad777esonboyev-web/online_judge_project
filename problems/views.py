@@ -894,6 +894,13 @@ def roadmap_view(request):
     return render(request, 'problems/roadmap_list.html', {'steps': queryset})
 
 
+def roadmap_detail(request, step_id):
+    step = get_object_or_404(RoadmapStep, pk=step_id)
+    if step.status != RoadmapStep.Status.PUBLISHED and not request.user.is_staff:
+        raise Http404('Yo‘l xaritasi bosqichi topilmadi.')
+    return render(request, 'problems/roadmap_detail.html', {'step': step})
+
+
 def how_to_use_view(request):
     return render(request, 'problems/how_to_use.html')
 

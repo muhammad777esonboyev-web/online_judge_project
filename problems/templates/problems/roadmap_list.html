@@ -4,7 +4,7 @@
 <section class="mb-4"><div class="dashboard-eyebrow">O‘quv yo‘li</div><h1 class="dashboard-section-heading">Yo‘l xaritasi</h1></section>
 <div class="row g-3">
 {% for step in steps %}
-    <div class="col-md-6"><article class="workflow-card h-100"><span class="workflow-number">{{ step.order|stringformat:"02d" }}</span><h3>{{ step.title }}</h3><p>{{ step.description }}</p></article></div>
+    <div class="col-md-6"><article class="workflow-card h-100"><span class="workflow-number">{{ step.order|stringformat:"02d" }}</span><h3>{{ step.title }}</h3><p>{{ step.description|truncatewords:24 }}</p><a class="contest-preview-link" href="{% url 'roadmap_detail' step.id %}">Bosqichni ochish <i class="fa-solid fa-arrow-right"></i></a></article></div>
 {% empty %}
     <div class="col-12"><div class="dashboard-empty-state"><h3>Hozircha yo‘l xaritasi bosqichlari yo‘q</h3></div></div>
 {% endfor %}
