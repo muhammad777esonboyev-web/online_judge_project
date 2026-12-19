@@ -240,8 +240,7 @@
     .difficulty-legend-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--cyberlab-neutral-700); }
     .difficulty-label { display: inline-flex; align-items: center; gap: 8px; }
     .difficulty-swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--swatch); }
-    .activity-calendar { display: grid; grid-template-columns: repeat(7, minmax(12px, 1fr)); gap: 4px; overflow-x: auto; }
-    .activity-day { min-width: 12px; aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--cyberlab-neutral-500) 13%, transparent); }
+    .activity-day { width: 14px; height: 14px; min-width: 14px; max-width: 14px; min-height: 14px; max-height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--cyberlab-neutral-500) 13%, transparent); }
     .activity-day[data-level="1"] { background: color-mix(in srgb, var(--accent) 32%, transparent); }
     .activity-day[data-level="2"] { background: color-mix(in srgb, var(--accent) 52%, transparent); }
     .activity-day[data-level="3"] { background: color-mix(in srgb, var(--accent) 74%, transparent); }
@@ -283,8 +282,8 @@
         .difficulty-donut::after { width: 82px; height: 82px; }
     }
 </style>
-<link rel="stylesheet" href="{% static 'css/profile-layout.css' %}">
-<script src="{% static 'js/profile-activity.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'css/profile-layout.css' %}?v=2">
+<script src="{% static 'js/profile-activity.js' %}?v=2" defer></script>
 {% endblock %}
 
 {% block content %}

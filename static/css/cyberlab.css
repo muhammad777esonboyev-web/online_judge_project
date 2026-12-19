@@ -2213,7 +2213,7 @@ html[data-season="winter"] .art-sun { fill: #d7e8ec; }
 }
 
 .site-main .profile-page .profile-grid {
-    grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.7fr);
+    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
     gap: clamp(1rem, 2.5vw, 1.5rem);
 }
 
@@ -2228,15 +2228,18 @@ html[data-season="winter"] .art-sun { fill: #d7e8ec; }
 .site-main .profile-page .profile-sidebar {
     position: sticky;
     top: 6rem;
-    padding: clamp(1.2rem, 2.5vw, 1.65rem);
+    padding: 18px 16px;
 }
 
 .site-main .profile-page .profile-avatar-wrap {
-    width: min(100%, 14rem);
-    height: auto;
-    aspect-ratio: 1;
+    width: 132px;
+    min-width: 132px;
+    max-width: 132px;
+    height: 132px;
+    min-height: 132px;
+    max-height: 132px;
     border-color: rgba(129, 140, 248, 0.34);
-    border-radius: 1.25rem;
+    border-radius: 22px;
     background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(124, 58, 237, 0.18));
     box-shadow: 0 20px 45px rgba(79, 70, 229, 0.17);
 }
@@ -2260,7 +2263,7 @@ html[data-season="winter"] .art-sun { fill: #d7e8ec; }
 
 .site-main .profile-page .profile-name {
     color: #f4f7ff;
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: 1.5rem;
     overflow-wrap: anywhere;
 }
 
@@ -3166,6 +3169,20 @@ html[data-season="winter"] .art-sun { fill: #d7e8ec; }
 
     .submit-solution-page #editor {
         min-height: 17rem;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .site-main .profile-page .stats-row,
+    .site-main .public-profile-page .stats-row,
+    .site-main .profile-page .profile-analytics-grid,
+    .site-main .public-profile-page .profile-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-main .profile-page .profile-grid,
+    .site-main .public-profile-page .profile-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
