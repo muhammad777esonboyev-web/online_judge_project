@@ -1,9 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}CyberLab | {{ post.title }}{% endblock %}
 {% block content %}
+<div class="mb-3">
+    <a class="contest-preview-link" href="{% url 'blogs_list' %}"><i class="fa-solid fa-arrow-left-long"></i> Barcha bloglar</a>
+</div>
 <article class="content-card p-4 p-lg-5">
-    <div class="dashboard-eyebrow">{{ post.get_category_display }}</div>
+    <div class="dashboard-eyebrow">
+        {{ post.get_category_display }} · {{ post.created_at|date:'d.m.Y' }}{% if post.status != 'published' %} · Qoralama (faqat staff ko‘radi){% endif %}
+    </div>
     <h1 class="dashboard-section-heading">{{ post.title }}</h1>
-    <div class="text-white-50">{{ post.safe_body }}</div>
+    {% if post.author %}<p class="text-white-50 small mb-3">Muallif: {{ post.author.username }}</p>{% endif %}
+    <div class="rich-content text-white-50">{{ post.safe_body }}</div>
 </article>
+{% include 'problems/_rich_content.html' %}
 {% endblock %}

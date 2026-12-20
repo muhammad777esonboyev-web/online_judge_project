@@ -1,16 +1,30 @@
 {% extends 'base.html' %}
 {% block title %}CyberLab | {{ step.title }}{% endblock %}
 {% block content %}
+<div class="mb-3">
+    <a class="contest-preview-link" href="{% url 'roadmap_list' %}"><i class="fa-solid fa-arrow-left-long"></i> Yo‘l xaritasi</a>
+</div>
 <article class="content-card p-4 p-lg-5">
-    <div class="dashboard-eyebrow">Yo‘l xaritasi · {{ step.order }}</div>
+    <div class="dashboard-eyebrow">
+        Yo‘l xaritasi · {{ step.order|stringformat:"02d" }}{% if step.status != 'published' %} · Qoralama (faqat staff ko‘radi){% endif %}
+    </div>
     <h1 class="dashboard-section-heading">{{ step.title }}</h1>
     <p class="text-white-50">{{ step.description|linebreaksbr }}</p>
+
     {% if step.algorithm %}
-        <a class="dashboard-action" href="{% url 'algorithm_detail' step.algorithm.slug %}">{{ step.algorithm.title }}</a>
+    <h2 class="h5 mt-4">O‘qish uchun material</h2>
+    <a class="dashboard-action" href="{% url 'algorithm_detail' step.algorithm.slug %}">{{ step.algorithm.title }}</a>
     {% endif %}
+
     {% if step.problems.exists %}
-        <h2 class="mt-4">Tavsiya etilgan masalalar</h2>
-        <ul>{% for problem in step.problems.all %}<li><a href="{% url 'problem_detail' problem.id %}">{{ problem.title }}</a></li>{% endfor %}</ul>
+    <h2 class="h5 mt-4">Tavsiya etilgan masalalar</h2>
+    <ul>
+        {% for problem in step.problems.all %}
+        <li><a href="{% url 'problem_detail' problem.id %}">{{ problem.title }}</a></li>
+        {% endfor %}
+    </ul>
+    {% elif not step.algorithm %}
+    <p class="text-white-50 mt-4">Bu bosqich uchun material va masalalar hali qo‘shilmagan.</p>
     {% endif %}
 </article>
 {% endblock %}
