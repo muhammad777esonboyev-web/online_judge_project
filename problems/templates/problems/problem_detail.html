@@ -207,7 +207,7 @@
                         <td class="py-3 pr-4">{% if submission.memory_used and submission.memory_used != '0' %}{{ submission.memory_used }} KB{% else %}–{% endif %}</td>
                         <td class="py-3 pr-4">{{ submission.created_at|date:'d.m.Y H:i' }}</td>
                         <td class="py-3 text-right">
-                            <button type="button" class="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200" data-code="{{ submission.code|escapejs }}" onclick="openCodeModal(this)">
+                            <button type="button" class="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200" data-code="{{ submission.code }}" onclick="openCodeModal(this)">
                                 Kodni ko'rish
                             </button>
                         </td>
