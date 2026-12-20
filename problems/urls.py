@@ -25,5 +25,6 @@ urlpatterns = [
     path('roadmap/<int:step_id>/', views.roadmap_detail, name='roadmap_detail'),
     path('help/', views.how_to_use_view, name='how_to_use'),
     path('team/', views.team_view, name='cyber_team'),
+    path('<int:problem_id>/run/', views.run_samples, name='run_samples'),
     path('<int:problem_id>/', views.problem_detail, name='problem_detail'),
 ]

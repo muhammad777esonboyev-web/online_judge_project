@@ -1,3 +1,5 @@
+import json
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.contrib import messages
@@ -8,7 +10,8 @@ from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import Http404
+from django.http import Http404, JsonResponse
+from django.views.decorators.http import require_POST
 from django.core.cache import cache
 from .forms import ContestTeamForm, EmailPasswordResetForm, UserRegisterForm
 from .models import (
@@ -497,6 +500,122 @@ def problem_detail(request, problem_id):
         'user_submissions': user_submissions,
         'judge_enabled': settings.JUDGE_ENABLED,
     })
+
+
+# 4b. RUN: faqat namunalar bo'yicha sinash (bazaga hech narsa yozilmaydi)
+RUN_MAX_CODE_BYTES = 64 * 1024
+RUN_MAX_PER_MINUTE = 10
+RUN_MAX_SAMPLES = 3
+RUN_LANGUAGES = {'python', 'cpp'}
+RUN_STATUS_LABELS = {
+    'time_limit': 'Vaqt tugadi',
+    'runtime_error': 'Ishlash xatosi',
+    'compile_error': 'Kompilyatsiya xatosi',
+    'security_error': 'Ruxsat etilmagan kod',
+    'system_error': 'Tizim xatosi',
+    'unsupported': 'Til qo‘llab-quvvatlanmaydi',
+}
+
+
+def _run_field(obj, name):
+    if isinstance(obj, dict):
+        return obj.get(name)
+    return getattr(obj, name, None)
+
+
+def _run_normalize_output(text):
+    lines = [line.rstrip() for line in (text or '').replace('\r\n', '\n').split('\n')]
+    while lines and lines[-1] == '':
+        lines.pop()
+    return '\n'.join(lines)
+
+
+def _run_sample_cases(problem):
+    """Masala shartidagi namunalar; topilmasa birinchi test."""
+    samples = []
+    try:
+        from .templatetags.problem_sections import register
+        parse = register.filters['problem_sections']
+        content = parse(problem.description)
+        if _run_field(content, 'structured'):
+            for item in _run_field(content, 'samples') or []:
+                samples.append({
+                    'number': _run_field(item, 'number') or len(samples) + 1,
+                    'input': _run_field(item, 'input') or '',
+                    'output': _run_field(item, 'output') or '',
+                })
+    except Exception:
+        samples = []
+    if not samples:
+        first = problem.test_cases.first()
+        if first:
+            samples.append({
+                'number': 1,
+                'input': first.input_data,
+                'output': first.expected_output,
+            })
+    return samples[:RUN_MAX_SAMPLES]
+
+
+@login_required
+@require_POST
+def run_samples(request, problem_id):
+    if not getattr(settings, 'JUDGE_ENABLED', False):
+        return JsonResponse({'error': 'Kod ishga tushirish vaqtincha o‘chirilgan.'}, status=503)
+
+    key = f'run-samples:{request.user.id}'
+    cache.add(key, 0, 60)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, 60)
+        count = 1
+    if count > RUN_MAX_PER_MINUTE:
+        return JsonResponse(
+            {'error': 'Juda tez-tez urinyapsiz. Bir daqiqadan keyin qayta urinib ko‘ring.'},
+            status=429,
+        )
+
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': 'So‘rov noto‘g‘ri.'}, status=400)
+
+    language = str(payload.get('language', '')).strip().lower()
+    code = payload.get('code', '')
+    if language not in RUN_LANGUAGES:
+        return JsonResponse({'error': 'Bu til qo‘llab-quvvatlanmaydi.'}, status=400)
+    if not isinstance(code, str) or not code.strip():
+        return JsonResponse({'error': 'Kod bo‘sh.'}, status=400)
+    if len(code.encode('utf-8')) > RUN_MAX_CODE_BYTES:
+        return JsonResponse({'error': 'Kod juda katta (64 KB gacha).'}, status=400)
+
+    problem = get_object_or_404(Problem, pk=problem_id)
+    samples = _run_sample_cases(problem)
+    if not samples:
+        return JsonResponse({'error': 'Bu masalada namuna yo‘q.'}, status=404)
+
+    results = []
+    for sample in samples:
+        status, output, time_ms, memory_kb = run_code(
+            language, code, sample['input'], problem.time_limit
+        )
+        if status == 'accepted':
+            passed = _run_normalize_output(output) == _run_normalize_output(sample['output'])
+            label = 'To‘g‘ri' if passed else 'Noto‘g‘ri javob'
+        else:
+            passed = False
+            label = RUN_STATUS_LABELS.get(status, 'Xato')
+        results.append({
+            'number': sample['number'],
+            'passed': passed,
+            'label': label,
+            'input': sample['input'],
+            'expected': sample['output'],
+            'output': (output or '')[:4000],
+            'time_ms': time_ms,
+        })
+    return JsonResponse({'results': results})
 
 # 5. REYTING
 def leaderboard(request):
