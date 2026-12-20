@@ -120,7 +120,7 @@
                         <i class="fa-solid fa-code text-primary-600 dark:text-primary-400"></i>
                         <span class="text-sm font-semibold uppercase tracking-[0.2em]">Koding muhiti</span>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <select name="language" id="langSelector" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
                             <option value="python">Python 3</option>
                             <option value="cpp">C++</option>
@@ -133,6 +133,10 @@
                             <i class="fa-solid fa-rotate-left"></i>
                             Shablon
                         </button>
+                        <span id="templateNotice" class="hidden items-center gap-2 text-sm text-slate-600 dark:text-slate-300" role="status" aria-live="polite">
+                            Kod shablonga almashtirildi.
+                            <button type="button" id="templateUndo" class="font-semibold underline underline-offset-2 text-primary-700 dark:text-primary-300">Bekor qilish</button>
+                        </span>
                     </div>
                 </div>
 
@@ -323,6 +327,8 @@
     var editor;
     var currentLang = 'python';
     var saveTimer = null;
+    var templateUndoCode = null;
+    var templateNoticeTimer = null;
 
     function draftKey(lang) {
         return 'cyberlab:draft:' + PROBLEM_ID + ':' + lang;
@@ -343,15 +349,36 @@
         } catch (error) { /* e'tiborsiz */ }
     }
 
+    function hideTemplateNotice() {
+        const notice = document.getElementById('templateNotice');
+        notice.classList.add('hidden');
+        notice.classList.remove('inline-flex');
+        templateUndoCode = null;
+    }
+
     function resetTemplate() {
         if (!editor) return;
         const template = STARTER_TEMPLATES[currentLang] || '';
-        if (editor.getValue().trim() !== template.trim() &&
-            !window.confirm('Joriy kod shablon bilan almashtiriladi. Davom etasizmi?')) {
-            return;
-        }
+        const current = editor.getValue();
+        if (current.trim() === template.trim()) return;
+
+        templateUndoCode = current;
         editor.setValue(template);
+
+        const notice = document.getElementById('templateNotice');
+        notice.classList.remove('hidden');
+        notice.classList.add('inline-flex');
+        clearTimeout(templateNoticeTimer);
+        templateNoticeTimer = setTimeout(hideTemplateNotice, 8000);
     }
+
+    document.getElementById('templateUndo').addEventListener('click', function () {
+        if (editor && templateUndoCode !== null) {
+            editor.setValue(templateUndoCode);
+        }
+        clearTimeout(templateNoticeTimer);
+        hideTemplateNotice();
+    });
 
     require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
     require(['vs/editor/editor.main'], function() {
@@ -430,6 +457,7 @@
     document.getElementById('langSelector').addEventListener('change', function () {
         if (!editor || !monaco) return;
         saveDraft();
+        hideTemplateNotice();
         currentLang = this.value;
         monaco.editor.setModelLanguage(editor.getModel(), MONACO_LANGS[currentLang] || 'plaintext');
         editor.setValue(loadDraft(currentLang));
