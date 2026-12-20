@@ -120,10 +120,20 @@
                         <i class="fa-solid fa-code text-primary-600 dark:text-primary-400"></i>
                         <span class="text-sm font-semibold uppercase tracking-[0.2em]">Koding muhiti</span>
                     </div>
-                    <select name="language" id="langSelector" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
-                        <option value="python">Python 3</option>
-                        <option value="cpp">C++</option>
-                    </select>
+                    <div class="flex items-center gap-2">
+                        <select name="language" id="langSelector" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                            <option value="python">Python 3</option>
+                            <option value="cpp">C++</option>
+                            <option value="c">C</option>
+                            <option value="java" disabled>Java (tez orada)</option>
+                            <option value="javascript" disabled>JavaScript (tez orada)</option>
+                            <option value="go" disabled>Go (tez orada)</option>
+                        </select>
+                        <button type="button" id="templateButton" onclick="resetTemplate()" title="Tanlangan til uchun boshlang'ich kodni qaytarish" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Shablon
+                        </button>
+                    </div>
                 </div>
 
                 <div class="editor-frame overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-700">
@@ -132,10 +142,17 @@
                 <textarea id="hiddenCode" name="code" class="hidden"></textarea>
 
                 {% if judge_enabled %}
-                <button type="button" onclick="submitCode()" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-primary-500/20 transition hover:opacity-95">
-                    Yechishni tekshirish
-                    <i class="fa-solid fa-bolt-lightning"></i>
-                </button>
+                <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                    <button type="button" id="runButton" onclick="runSamples()" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary-300 bg-primary-50 px-4 py-3 text-base font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/40 dark:bg-primary-500/10 dark:text-primary-200">
+                        Sinab ko'rish (Run)
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button type="button" onclick="submitCode()" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary-600 to-secondary-600 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-primary-500/20 transition hover:opacity-95">
+                        Yuborish (Submit)
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </button>
+                </div>
+                <div id="runResults" class="mt-4 space-y-3 text-sm" aria-live="polite"></div>
                 {% else %}
                 <div role="status" class="mt-5 rounded-2xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
                     Kod yuborish vaqtincha o‘chirilgan. Judge xavfsiz sandboxga ko‘chirilgach yoqiladi.
@@ -183,7 +200,7 @@
                             {% endif %}
                         </td>
                         <td class="py-3 pr-4">{{ submission.execution_time|default:'-' }} ms</td>
-                        <td class="py-3 pr-4">{{ submission.memory_used|default:'-' }} KB</td>
+                        <td class="py-3 pr-4">{% if submission.memory_used and submission.memory_used != '0' %}{{ submission.memory_used }} KB{% else %}–{% endif %}</td>
                         <td class="py-3 pr-4">{{ submission.created_at|date:'d.m.Y H:i' }}</td>
                         <td class="py-3 text-right">
                             <button type="button" class="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200" data-code="{{ submission.code|escapejs }}" onclick="openCodeModal(this)">
@@ -215,6 +232,8 @@
 </div>
 
 <script>
+    const PROBLEM_ID = {{ problem.id }};
+
     function copySample(elementId, button = null) {
         const content = document.getElementById(elementId)?.innerText || '';
         const targetButton = button;
@@ -241,19 +260,114 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
+</script>
 
+{% verbatim %}
+<script>
+    // Har til uchun boshlang'ich shablonlar (tez yozish uchun kerakli kutubxonalar tayyor)
+    const STARTER_TEMPLATES = {
+        python: [
+            'import sys',
+            'from math import gcd, sqrt, isqrt',
+            'from collections import Counter, defaultdict, deque',
+            'from itertools import accumulate, combinations, permutations',
+            'from bisect import bisect_left, bisect_right',
+            'from heapq import heappush, heappop',
+            '',
+            'input = sys.stdin.readline',
+            '',
+            '',
+            'def main():',
+            '    # Yechimni shu yerga yozing',
+            '    pass',
+            '',
+            '',
+            'main()',
+            ''
+        ].join('\n'),
+        cpp: [
+            '#include <bits/stdc++.h>',
+            'using namespace std;',
+            '',
+            'using ll = long long;',
+            '',
+            'int main() {',
+            '    ios::sync_with_stdio(false);',
+            '    cin.tie(nullptr);',
+            '',
+            '    // Yechimni shu yerga yozing',
+            '',
+            '    return 0;',
+            '}',
+            ''
+        ].join('\n'),
+        c: [
+            '#include <stdio.h>',
+            '#include <stdlib.h>',
+            '#include <string.h>',
+            '#include <math.h>',
+            '',
+            'int main(void) {',
+            '    // Yechimni shu yerga yozing',
+            '',
+            '    return 0;',
+            '}',
+            ''
+        ].join('\n')
+    };
+</script>
+{% endverbatim %}
+
+<script>
+    const MONACO_LANGS = { python: 'python', cpp: 'cpp', c: 'c' };
     var editor;
+    var currentLang = 'python';
+    var saveTimer = null;
+
+    function draftKey(lang) {
+        return 'cyberlab:draft:' + PROBLEM_ID + ':' + lang;
+    }
+
+    function loadDraft(lang) {
+        try {
+            const saved = localStorage.getItem(draftKey(lang));
+            if (saved !== null && saved !== '') return saved;
+        } catch (error) { /* brauzer saqlashga ruxsat bermasa, shablon ishlatiladi */ }
+        return STARTER_TEMPLATES[lang] || '';
+    }
+
+    function saveDraft() {
+        if (!editor) return;
+        try {
+            localStorage.setItem(draftKey(currentLang), editor.getValue());
+        } catch (error) { /* e'tiborsiz */ }
+    }
+
+    function resetTemplate() {
+        if (!editor) return;
+        const template = STARTER_TEMPLATES[currentLang] || '';
+        if (editor.getValue().trim() !== template.trim() &&
+            !window.confirm('Joriy kod shablon bilan almashtiriladi. Davom etasizmi?')) {
+            return;
+        }
+        editor.setValue(template);
+    }
+
     require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
     require(['vs/editor/editor.main'], function() {
         editor = monaco.editor.create(document.getElementById('editor-container'), {
-            value: '# Yechimni bu yerga yozing...\n',
-            language: 'python',
+            value: loadDraft(currentLang),
+            language: MONACO_LANGS[currentLang],
             theme: 'vs-dark',
             automaticLayout: true,
             minimap: { enabled: false },
             fontSize: 14,
             roundedSelection: true,
             scrollBeyondLastLine: false
+        });
+        editor.onDidChangeModelContent(function () {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveDraft, 400);
         });
     });
 
@@ -264,10 +378,61 @@
         }
     }
 
-    document.getElementById('langSelector').addEventListener('change', function () {
-        if (editor && monaco) {
-            monaco.editor.setModelLanguage(editor.getModel(), this.value === 'python' ? 'python' : 'cpp');
+    async function runSamples() {
+        if (!editor) return;
+        const box = document.getElementById('runResults');
+        const button = document.getElementById('runButton');
+        const csrf = document.querySelector('#submissionForm [name=csrfmiddlewaretoken]').value;
+        button.disabled = true;
+        box.textContent = 'Bajarilmoqda...';
+        try {
+            const response = await fetch("{% url 'run_samples' problem.id %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+                body: JSON.stringify({
+                    language: document.getElementById('langSelector').value,
+                    code: editor.getValue()
+                })
+            });
+            const data = await response.json();
+            box.textContent = '';
+            if (!response.ok) {
+                box.textContent = data.error || 'Xatolik yuz berdi.';
+                return;
+            }
+            data.results.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-300 p-3 dark:border-slate-700';
+                const title = document.createElement('div');
+                title.className = 'mb-2 font-semibold';
+                title.textContent = 'Namuna ' + item.number + ': ' + item.label + ' (' + item.time_ms + ' ms)';
+                title.style.color = item.passed ? '#34d399' : '#fb7185';
+                card.appendChild(title);
+                [['Kirish', item.input], ['Kutilgan', item.expected], ['Sizning chiqishingiz', item.output]].forEach(([name, text]) => {
+                    const label = document.createElement('div');
+                    label.className = 'text-xs uppercase tracking-widest opacity-70';
+                    label.textContent = name;
+                    const pre = document.createElement('pre');
+                    pre.className = 'mb-2 overflow-auto rounded-xl bg-slate-950 p-2 text-slate-200';
+                    pre.textContent = text || '';
+                    card.appendChild(label);
+                    card.appendChild(pre);
+                });
+                box.appendChild(card);
+            });
+        } catch (error) {
+            box.textContent = 'Serverga ulanib bo\u2018lmadi.';
+        } finally {
+            button.disabled = false;
         }
+    }
+
+    document.getElementById('langSelector').addEventListener('change', function () {
+        if (!editor || !monaco) return;
+        saveDraft();
+        currentLang = this.value;
+        monaco.editor.setModelLanguage(editor.getModel(), MONACO_LANGS[currentLang] || 'plaintext');
+        editor.setValue(loadDraft(currentLang));
     });
 </script>
 <script>

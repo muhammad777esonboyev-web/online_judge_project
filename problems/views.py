@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_POST
 from django.core.cache import cache
 from .forms import ContestTeamForm, EmailPasswordResetForm, UserRegisterForm
@@ -29,6 +29,9 @@ from django.db.models.functions import TruncDate
 
 AUTH_FAILURE_LIMIT = 5
 AUTH_FAILURE_WINDOW_SECONDS = 5 * 60
+
+# Judge qo'llab-quvvatlaydigan tillar (yangi til qo'shilganda shu yerga ham yoziladi)
+SUPPORTED_LANGUAGES = {'python', 'cpp', 'c'}
 
 
 def _auth_attempt_key(request, namespace):
@@ -160,7 +163,7 @@ def _get_submission_status_label(status_value):
     status_key = _normalize_submission_status(status_value)
     labels = {
         'accepted': 'Qabul qilindi',
-        'wrong_answer': 'Noto\'g\' javob',
+        'wrong_answer': 'Noto‘g‘ri javob',
         'time_limit': 'Vaqt cheklovi',
         'memory_limit': 'Xotira cheklovi',
         'runtime_error': 'Runtime xatosi',
@@ -437,7 +440,9 @@ def problem_detail(request, problem_id):
 
     if request.method == 'POST' and request.user.is_authenticated:
         code = request.POST.get('code') or ''
-        lang = request.POST.get('language') or 'python'
+        lang = (request.POST.get('language') or 'python').strip().lower()
+        if lang not in SUPPORTED_LANGUAGES:
+            return HttpResponseBadRequest('Til qo‘llab-quvvatlanmaydi.')
         contest_team = None
         if contest is not None:
             contest_team = contest.teams.filter(members=request.user).first()
@@ -506,7 +511,7 @@ def problem_detail(request, problem_id):
 RUN_MAX_CODE_BYTES = 64 * 1024
 RUN_MAX_PER_MINUTE = 10
 RUN_MAX_SAMPLES = 3
-RUN_LANGUAGES = {'python', 'cpp'}
+RUN_LANGUAGES = SUPPORTED_LANGUAGES
 RUN_STATUS_LABELS = {
     'time_limit': 'Vaqt tugadi',
     'runtime_error': 'Ishlash xatosi',
@@ -1081,11 +1086,10 @@ def courses_view(request):
     return render(request, 'problems/courses_list.html', {'courses': CyberCourse.objects.filter(is_active=True).order_by('-created_at')})
 
 def blogs_view(request):
-    queryset = BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED)
-    if not request.user.is_staff:
-        queryset = queryset.filter(status=BlogPost.Status.PUBLISHED)
-    else:
+    if request.user.is_staff:
         queryset = BlogPost.objects.all()
+    else:
+        queryset = BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED)
     return render(request, 'problems/blogs_list.html', {'posts': queryset})
 
 
