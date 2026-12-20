@@ -1,40 +1,151 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="content-card submissions-list-page p-4">
-    <h3 class="fw-bold text-white mb-4"><i class="fa-solid fa-terminal me-2" style="color: var(--cyber-blue);"></i> Urinishlar monitori</h3>
+{% block title %}CyberLab | Urinishlar{% endblock %}
 
-    <div class="table-responsive">
-        <table class="table table-dark table-hover align-middle">
-            <thead>
-                <tr class="text-info">
-                    <th>#</th>
-                    <th>Foydalanuvchi</th>
-                    <th>Masala</th>
-                    <th>Til</th>
-                    <th>Holati</th>
-                    <th>Vaqt</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for sub in submissions %}
-                <tr>
-                    <td>#{{ sub.formatted_id }}</td>
-                    <td>{{ sub.user.username }}</td>
-                    <td>{{ sub.problem.title }}</td>
-                    <td><span class="badge bg-secondary">{{ sub.language|upper }}</span></td>
-                    <td>
-                        {% if sub.status_type == 'accepted' %}
-                            <span class="text-success fw-bold"><i class="fa-solid fa-check"></i> {{ sub.status_display }}</span>
-                        {% else %}
-                            <span class="text-danger fw-bold"><i class="fa-solid fa-xmark"></i> {{ sub.status_display }}</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ sub.execution_time }}</td>
-                </tr>
+{% block content %}
+<div class="space-y-6 pb-8">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">Monitor</p>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">Urinishlar</h1>
+        </div>
+        <span class="rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300">{{ paginator.count }} ta yozuv</span>
+    </header>
+
+    <form method="get" class="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex overflow-hidden rounded-full border border-slate-200 text-sm font-semibold dark:border-slate-700" role="group" aria-label="Ko'rinish">
+                <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if status_filter %}status={{ status_filter }}&{% endif %}{% if language_filter %}lang={{ language_filter }}{% endif %}" class="px-4 py-2 {% if not mine %}bg-primary-600 text-white{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800{% endif %}">Hammasi</a>
+                {% if user.is_authenticated %}
+                <a href="?mine=1{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if language_filter %}&lang={{ language_filter }}{% endif %}" class="px-4 py-2 {% if mine %}bg-primary-600 text-white{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800{% endif %}">Meniki</a>
+                {% endif %}
+            </div>
+
+            {% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+
+            <input type="search" name="q" value="{{ search_query }}" placeholder="Foydalanuvchi yoki masala" class="min-w-[12rem] flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+
+            <select name="status" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                <option value="">Barcha holatlar</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+
+            <select name="lang" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                <option value="">Barcha tillar</option>
+                {% for value, label in language_choices %}
+                <option value="{{ value }}" {% if value == language_filter %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="rounded-full bg-gradient-to-r from-primary-600 to-secondary-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-primary-500/20 transition hover:opacity-95">Qidirish</button>
+            {% if search_query or status_filter or language_filter or mine %}
+            <a href="{% url 'submissions_list' %}" class="text-sm font-medium text-slate-600 underline underline-offset-2 dark:text-slate-300">Tozalash</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <section class="rounded-3xl border border-slate-200 bg-white/80 p-2 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:p-4">
+        {% if submissions %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+                <thead>
+                    <tr class="text-left text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+                        <th class="px-3 py-3">№</th>
+                        <th class="px-3 py-3">Foydalanuvchi</th>
+                        <th class="px-3 py-3">Masala</th>
+                        <th class="px-3 py-3">Til</th>
+                        <th class="px-3 py-3">Holati</th>
+                        <th class="px-3 py-3">Vaqt</th>
+                        <th class="px-3 py-3">Xotira</th>
+                        <th class="px-3 py-3">Yuborilgan</th>
+                        <th class="px-3 py-3 text-right"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    {% for sub in submissions %}
+                    <tr class="text-sm text-slate-700 dark:text-slate-200">
+                        <td class="px-3 py-3 font-mono text-xs">{{ sub.formatted_id }}</td>
+                        <td class="px-3 py-3 font-semibold">
+                            <a href="{% url 'user_profile' sub.user_id %}" class="hover:text-primary-600 dark:hover:text-primary-300">{{ sub.user.username }}</a>
+                        </td>
+                        <td class="px-3 py-3">
+                            <a href="{% url 'problem_detail' sub.problem_id %}" class="hover:text-primary-600 dark:hover:text-primary-300">{{ sub.problem.title }}</a>
+                        </td>
+                        <td class="px-3 py-3"><span class="rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ sub.language }}</span></td>
+                        <td class="px-3 py-3">
+                            {% if sub.status_key == 'accepted' %}
+                                <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{{ sub.status_display }}</span>
+                            {% elif sub.status_key == 'wrong_answer' %}
+                                <span class="inline-flex rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{{ sub.status_display }}</span>
+                            {% elif sub.status_key == 'time_limit' %}
+                                <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{{ sub.status_display }}</span>
+                            {% elif sub.status_key == 'runtime_error' %}
+                                <span class="inline-flex rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">{{ sub.status_display }}</span>
+                            {% elif sub.status_key == 'compile_error' %}
+                                <span class="inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{{ sub.status_display }}</span>
+                            {% else %}
+                                <span class="inline-flex rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ sub.status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-3 py-3 font-mono text-xs">{{ sub.execution_time|default:'–' }}{% if sub.execution_time %} ms{% endif %}</td>
+                        <td class="px-3 py-3 font-mono text-xs">{% if sub.memory_used and sub.memory_used != '0' %}{{ sub.memory_used }} KB{% else %}–{% endif %}</td>
+                        <td class="px-3 py-3 text-xs text-slate-500 dark:text-slate-400" title="{{ sub.created_at|date:'d.m.Y H:i' }}">{{ sub.when_label }}</td>
+                        <td class="px-3 py-3 text-right">
+                            {% if sub.can_view_code %}
+                            <button type="button" class="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 transition hover:bg-primary-100 dark:border-primary-500/30 dark:bg-primary-500/10 dark:text-primary-200" data-code="{{ sub.code|escapejs }}" onclick="openCodeModal(this)">Kod</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if paginator.num_pages > 1 %}
+        <nav class="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="Sahifalash">
+            {% if page_obj.has_previous %}
+            <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}" class="rounded-full border border-slate-200 px-4 py-2 font-medium text-slate-700 hover:border-primary-500 dark:border-slate-700 dark:text-slate-200">← Oldingi</a>
+            {% else %}<span></span>{% endif %}
+            <span class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}" class="rounded-full border border-slate-200 px-4 py-2 font-medium text-slate-700 hover:border-primary-500 dark:border-slate-700 dark:text-slate-200">Keyingi →</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400">
+            {% if search_query or status_filter or language_filter or mine %}Filtrga mos urinish topilmadi.{% else %}Hozircha urinishlar yo‘q.{% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<div id="codeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4">
+    <div class="w-full max-w-4xl rounded-3xl border border-slate-700 bg-slate-900 p-4 shadow-2xl">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 class="text-lg font-bold text-white">Yuborilgan kod</h3>
+            <button type="button" onclick="closeCodeModal()" class="rounded-full bg-slate-800 px-3 py-1.5 text-sm text-slate-200">Yopish</button>
+        </div>
+        <pre id="codeModalContent" class="max-h-[70vh] overflow-auto rounded-2xl bg-slate-950 p-4 text-sm leading-6 text-slate-200"></pre>
     </div>
 </div>
+
+<script>
+    function openCodeModal(button) {
+        document.getElementById('codeModalContent').textContent = button.getAttribute('data-code') || '';
+        const modal = document.getElementById('codeModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    function closeCodeModal() {
+        const modal = document.getElementById('codeModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeCodeModal();
+    });
+</script>
 {% endblock %}

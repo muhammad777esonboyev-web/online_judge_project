@@ -666,15 +666,57 @@ def leaderboard(request):
         'search_query': search_query,
     })
 
-# 6. MONITOR (TO'G'RILANGAN)
+# 6. URINISHLAR
 def submissions_list(request):
-    subs = Submission.objects.all().order_by('-created_at')
-    for s in subs:
+    search_query = (request.GET.get('q') or '').strip()
+    status_filter = (request.GET.get('status') or '').strip()
+    language_filter = (request.GET.get('lang') or '').strip().lower()
+    mine = request.GET.get('mine') == '1' and request.user.is_authenticated
+
+    queryset = Submission.objects.select_related('user', 'problem').order_by('-created_at', '-id')
+    if mine:
+        queryset = queryset.filter(user=request.user)
+    if search_query:
+        queryset = queryset.filter(
+            Q(user__username__icontains=search_query) |
+            Q(problem__title__icontains=search_query)
+        )
+    if status_filter in Submission.Status.values:
+        queryset = queryset.filter(status=status_filter)
+    else:
+        status_filter = ''
+    if language_filter in SUPPORTED_LANGUAGES:
+        queryset = queryset.filter(language=language_filter)
+    else:
+        language_filter = ''
+
+    paginator = Paginator(queryset, 25)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    for s in page_obj:
         s.formatted_id = 11000000 + s.id
-        status_key = _normalize_submission_status(s.status)
-        s.status_type = status_key if status_key in {'accepted', 'pending'} else 'error'
+        s.status_key = _normalize_submission_status(s.status)
         s.status_display = s.get_status_display()
-    return render(request, 'problems/submissions_list.html', {'submissions': subs})
+        s.when_label = _format_activity_label(s.created_at)
+        s.can_view_code = request.user.is_authenticated and (
+            s.user_id == request.user.id or request.user.is_staff
+        )
+
+    query = request.GET.copy()
+    query.pop('page', None)
+
+    return render(request, 'problems/submissions_list.html', {
+        'submissions': page_obj,
+        'page_obj': page_obj,
+        'paginator': paginator,
+        'search_query': search_query,
+        'status_filter': status_filter,
+        'language_filter': language_filter,
+        'mine': mine,
+        'status_choices': Submission.Status.choices,
+        'language_choices': [('python', 'Python 3'), ('cpp', 'C++'), ('c', 'C')],
+        'query_string': query.urlencode(),
+    })
 
 # 7-18. BOSHQA FUNKSIYALAR
 def login_view(request):
