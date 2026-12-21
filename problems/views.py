@@ -33,6 +33,43 @@ AUTH_FAILURE_WINDOW_SECONDS = 5 * 60
 # Judge qo'llab-quvvatlaydigan tillar (yangi til qo'shilganda shu yerga ham yoziladi)
 SUPPORTED_LANGUAGES = {'python', 'cpp', 'c'}
 
+# Mashq balli: har bir yechilgan masala uchun BIR MARTA, qiyinlikka qarab
+POINTS_EASY = 10
+POINTS_MEDIUM = 30
+POINTS_HARD = 60
+
+
+def _practice_annotations():
+    """Foydalanuvchi querysetiga qiyinlik bo'yicha yechilgan masalalar sonini qo'shadi."""
+    accepted = Q(u_submissions__status=Submission.Status.ACCEPTED)
+    return {
+        'easy_solved': Count(
+            'u_submissions__problem',
+            filter=accepted & Q(u_submissions__problem__difficulty=Problem.Difficulty.EASY),
+            distinct=True,
+        ),
+        'medium_solved': Count(
+            'u_submissions__problem',
+            filter=accepted & Q(u_submissions__problem__difficulty=Problem.Difficulty.MEDIUM),
+            distinct=True,
+        ),
+        'hard_solved': Count(
+            'u_submissions__problem',
+            filter=accepted & Q(u_submissions__problem__difficulty=Problem.Difficulty.HARD),
+            distinct=True,
+        ),
+    }
+
+
+def _with_practice_points(queryset):
+    return queryset.annotate(**_practice_annotations()).annotate(
+        practice_points=(
+            F('easy_solved') * POINTS_EASY
+            + F('medium_solved') * POINTS_MEDIUM
+            + F('hard_solved') * POINTS_HARD
+        ),
+    )
+
 
 def _auth_attempt_key(request, namespace):
     address = request.META.get('REMOTE_ADDR') or 'unknown'
@@ -77,6 +114,7 @@ def _profile_statistics(user, now=None):
     hard_count = difficulty_counts.get(Problem.Difficulty.HARD, 0)
     easy_end = easy_count * 100 / solved_total if solved_total else 0
     medium_end = (easy_count + medium_count) * 100 / solved_total if solved_total else 0
+    practice_points = easy_count * POINTS_EASY + medium_count * POINTS_MEDIUM + hard_count * POINTS_HARD
 
     user_submissions = Submission.objects.filter(user=user)
     language_rows = list(user_submissions.values('language').annotate(
@@ -118,6 +156,7 @@ def _profile_statistics(user, now=None):
             {'key': 'hard', 'label': 'Qiyin', 'count': hard_count, 'color': 'var(--cyberlab-cyan)'},
         ],
         'solved_total': solved_total,
+        'practice_points': practice_points,
         'total_problems': total_problems,
         'difficulty_chart': f'conic-gradient(var(--accent) 0% {easy_end:.2f}%, var(--accent-2) {easy_end:.2f}% {medium_end:.2f}%, var(--cyberlab-cyan) {medium_end:.2f}% 100%)' if solved_total else 'conic-gradient(var(--cyberlab-border) 0% 100%)',
         'language_stats': language_stats,
@@ -300,18 +339,19 @@ def _get_contest_standings(contest):
 # 1. BOSH SAHIFA
 def home_dashboard(request):
     now = timezone.now()
-    top_users = list(User.objects.annotate(
+    top_users = list(_with_practice_points(User.objects.annotate(
         solved_count=Count(
             'u_submissions__problem',
             filter=Q(u_submissions__status=Submission.Status.ACCEPTED),
             distinct=True,
         ),
-    ))
+    )))
     for user in top_users:
         user.solved_count = user.solved_count or 0
-        user.robo_rating = user.solved_count * 120
+        user.practice_points = user.practice_points or 0
+        user.robo_rating = user.practice_points
         user.display_name = user.get_full_name() or user.username
-    top_users.sort(key=lambda user: (-user.solved_count, -user.robo_rating, user.username.lower()))
+    top_users.sort(key=lambda user: (-user.practice_points, -user.solved_count, user.username.lower()))
 
     return render(request, 'problems/home_dashboard.html', {
         'total_users': User.objects.count(),
@@ -327,19 +367,19 @@ def home_dashboard(request):
 # 2. FOYDALANUVCHILAR
 def user_list(request):
     search_query = (request.GET.get('q') or '').strip()
-    users = User.objects.select_related('profile').annotate(
+    users = _with_practice_points(User.objects.select_related('profile').annotate(
         solved=Count('u_submissions__problem', filter=Q(u_submissions__status=Submission.Status.ACCEPTED), distinct=True),
         total_attempts=Count('u_submissions', distinct=True),
-    )
+    ))
     if search_query:
         users = users.filter(
             Q(username__icontains=search_query) |
             Q(first_name__icontains=search_query) |
             Q(last_name__icontains=search_query)
         )
-    users = users.order_by('-solved', 'username')
+    users = users.order_by('-practice_points', '-solved', 'username')
     for u in users:
-        u.robo_rating = (u.solved or 0) * 120
+        u.robo_rating = u.practice_points or 0
         u.rank = 0
     for idx, u in enumerate(users, start=1):
         u.rank = idx
@@ -852,7 +892,8 @@ def user_profile(request, user_id):
     solved_problem_ids = list(accepted.values_list('problem_id', flat=True).distinct())
     solved_problems = Problem.objects.filter(id__in=solved_problem_ids).order_by('title')
     solved_count = statistics['solved_total']
-    contest_score = (accepted.filter(contest__isnull=False).count() * 120) + (solved_count * 40)
+    # Eski alohida formula olib tashlandi: ball endi hamma joyda bir xil hisoblanadi
+    contest_score = statistics['practice_points']
     total_submissions = submissions.count()
 
     leaderboard_users = User.objects.select_related('profile').annotate(
